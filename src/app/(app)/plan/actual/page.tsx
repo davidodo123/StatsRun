@@ -151,13 +151,14 @@ async function Content({ searchParams }: { searchParams: PageProps<"/plan/actual
 
       {/* Línea temporal de fases */}
       <Card className="mt-4" title={t("plan.periodizacion")}>
-        <div className="flex gap-1" role="img" aria-label={t("plan.semanasPorFase")}>
+        {/* con muchas semanas, barras más finas y juntas: cada una puede estrecharse (min-w-0) y la fila no se sale */}
+        <div className={`flex ${plan.weeks.length > 30 ? "gap-px" : "gap-1"}`} role="img" aria-label={t("plan.semanasPorFase")}>
           {plan.weeks.map((w) => (
             <a
               key={w.index}
               href={`#semana-${w.index + 1}`}
               title={`${t("plan.semana", { n: w.index + 1 })} · ${t(PHASE_LABEL[w.phase])}${w.recovery ? ` (${t("plan.descarga")})` : ""} · ${w.targetKm} km`}
-              className="flex flex-1 flex-col items-center gap-1"
+              className="flex min-w-0 flex-1 flex-col items-center gap-1"
             >
               <span className="flex h-20 w-full items-end">
                 <span
@@ -166,7 +167,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/plan/actual
                 />
               </span>
               {/* la semana en curso, con un punto debajo (un borde se juntaba con las barras de al lado del mismo color) */}
-              <span className={`h-1.5 w-1.5 rounded-full ${w.start === thisWeek ? "bg-ink" : "bg-transparent"}`} />
+              <span className={`h-1.5 w-1.5 max-w-full rounded-full ${w.start === thisWeek ? "bg-ink" : "bg-transparent"}`} />
               <span className="hidden text-[10px] text-muted sm:block">{w.index + 1}</span>
             </a>
           ))}

@@ -35,7 +35,8 @@ const all = readdirSync("data")
   .map((f) => f.slice(3, -5))
   .sort();
 const step = Math.max(1, Math.floor(all.length / Number(MAX)));
-const ids = all.filter((_, i) => i % step === 0).slice(0, Number(MAX));
+// NAV_IDS=prueba-0012,prueba-0340: solo esos (p. ej. para repetir los que fallaron)
+const ids = process.env.NAV_IDS ? process.env.NAV_IDS.split(",") : all.filter((_, i) => i % step === 0).slice(0, Number(MAX));
 
 function pagesFor(id) {
   const db = JSON.parse(readFileSync(`data/db_${id}.json`, "utf8"));
@@ -162,9 +163,12 @@ async function worker(queue) {
             for (let p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if (o === "auto" || o === "scroll" || o === "hidden" || o === "clip") return false; }
             return true;
           }).slice(0, 3).map((el) => el.tagName.toLowerCase() + (el.className && typeof el.className === "string" ? "." + el.className.split(" ").slice(0, 3).join(".") : "") + " " + Math.round(el.getBoundingClientRect().right) + "px");
+          // si la página entera es más ancha: lo más profundo que sobresale y no es fijo (las barras fijas solo se estiran con ella)
+          const fixed = (el) => { for (let e = el; e; e = e.parentElement) if (getComputedStyle(e).position === "fixed") return true; return false; };
+          const culprit = document.documentElement.scrollWidth > w + 1 ? [...document.querySelectorAll("body *")].filter((el) => el.getBoundingClientRect().right > w + 1 && !fixed(el)).slice(-3).map((el) => el.tagName.toLowerCase() + (typeof el.className === "string" && el.className ? "." + el.className.split(" ").slice(0, 4).join(".") : "") + " " + Math.round(el.getBoundingClientRect().right) + "px") : [];
           const imgs = [...document.images].filter((i) => i.complete && i.naturalWidth === 0 && i.getAttribute("src") && !i.getAttribute("src").startsWith("data:")).map((i) => i.getAttribute("src")).slice(0, 3);
           const text = document.body.innerText;
-          return { scroll: document.documentElement.scrollWidth, w, wide, imgs, bar: Boolean(document.querySelector(".live-workout-bar")), broken: /Algo ha fallado|Something went wrong/.test(text), login: location.pathname === "/login", len: text.length };
+          return { scroll: document.documentElement.scrollWidth, w, wide, culprit, imgs, bar: Boolean(document.querySelector(".live-workout-bar")), broken: /Algo ha fallado|Something went wrong/.test(text), login: location.pathname === "/login", len: text.length };
         })()`,
       });
       const v = r?.result?.value;
@@ -173,7 +177,7 @@ async function worker(queue) {
         bad(id, lang, page, "sin-evaluar", JSON.stringify(r).slice(0, 200));
         continue;
       }
-      if (v.scroll > v.w + 1 || v.wide.length) bad(id, lang, page, "se-sale-por-el-lado", `${v.scroll}px en ${v.w}px · ${v.wide.join(" | ")}`);
+      if (v.scroll > v.w + 1 || v.wide.length) bad(id, lang, page, "se-sale-por-el-lado", `${v.scroll}px en ${v.w}px · ${v.wide.join(" | ")}${v.culprit.length ? ` · causa: ${v.culprit.join(" | ")}` : ""}`);
       if (v.imgs.length) bad(id, lang, page, "imagen-rota", v.imgs.join(" "));
       if (v.bar && !ownWorkout) bad(id, lang, page, "barra-de-otra-cuenta", "sale el entreno en curso de la cuenta anterior");
       if (page.startsWith("/fuerza/entreno")) ownWorkout = true;

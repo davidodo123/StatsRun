@@ -29,7 +29,9 @@ const cookieFor = (uid, lang = "es") => {
 const manifest = JSON.parse(readFileSync(".next/server/server-reference-manifest.json", "utf8")).node;
 const ACTIONS = {};
 for (const [id, v] of Object.entries(manifest)) {
-  const page = Object.keys(v.workers).find((w) => w.endsWith("/page") && !w.includes("["));
+  // una página cualquiera que la lleve (no /admin: manda fuera a quien no lo es); mejor Inicio si está
+  const pages = Object.keys(v.workers).filter((w) => w.endsWith("/page") && !w.includes("[") && !w.includes("/admin/"));
+  const page = pages.find((w) => w === "app/(app)/page") ?? pages[0];
   if (!page || !v.exportedName) continue;
   const path = "/" + page.replace(/^app\//, "").replace(/(^|\/)page$/, "").replace(/\([^)]+\)\/?/g, "").replace(/\/$/, "");
   ACTIONS[`${v.filename}#${v.exportedName}`] = { id, path };
@@ -119,7 +121,11 @@ const ES_WORDS_BY = {
 const timings = {};
 const LENTA_MS = Number(process.env.CASOS_LENTA_MS ?? 6000); // con todas las personas a la vez en un servidor local: muy por encima de lo normal
 
-async function page(who, lang, path, { expect = [], spanishOk = [] } = {}) {
+// el título de la pestaña («Perfil · Zancavolt») sigue en español en todos los idiomas: pendiente de decidir con David
+const KNOWN_SPANISH = ["· Zancavolt"];
+
+async function page(who, lang, path, { expect = [], spanishOk: okExtra = [] } = {}) {
+  const spanishOk = [...KNOWN_SPANISH, ...okExtra];
   steps++;
   let res;
   let html = "";
@@ -799,15 +805,161 @@ async function compartido() {
   check(a, "ve-lo-suyo", (linesA ?? []).some((l) => l.includes("Rutina de Sara")), "");
 }
 
+// ---------- 21. Entra con correo y contraseña: cuenta nueva, fallos, freno, contraseña olvidada y salir ----------
+// (su id lo pone la app; se borra en limpiar() por el dominio del correo)
+const TEST_MAIL = "@prueba-caso.test";
+async function correo() {
+  const who = `prueba-caso-correo-${R}`, L = pickOne(["es", "en", "fr"]);
+  const email = `correo-${R}-${int(1000, 9999)}${TEST_MAIL}`;
+  const pw = "contraseña-larga-1";
+  await act(who, L, "correo-malo", "src/app/auth-actions.ts#signUp", [{}, form({ name: "Coral Correo", email: "no-es-un-correo", password: pw })], { error: true });
+  const corta = await act(who, L, "clave-corta", "src/app/auth-actions.ts#signUp", [{}, form({ name: "Coral Correo", email, password: "123" })], { error: true });
+  if (L !== "es") check(who, "error-en-su-idioma", corta && !/contraseña|caracteres/i.test(corta), corta);
+  await act(who, L, "alta", "src/app/auth-actions.ts#signUp", [{}, form({ name: "Coral Correo", email, password: pw })]);
+  const raw = readFileSync(USERS, "utf8");
+  const u = JSON.parse(raw).users.find((x) => x.email === email);
+  check(who, "cuenta-creada", u?.id && u.passHash && u.salt, JSON.stringify(u)?.slice(0, 120));
+  check(who, "sin-clave-en-claro", !raw.includes(pw), "la contraseña está guardada tal cual");
+  await act(who, L, "alta-repetida", "src/app/auth-actions.ts#signUp", [{}, form({ name: "Otra", email: email.toUpperCase(), password: pw })], { error: true });
+  await act(who, L, "entrar", "src/app/auth-actions.ts#loginPassword", [{}, form({ email, password: pw })]);
+  // cinco fallos seguidos: a la sexta no deja entrar ni con la buena
+  for (let i = 0; i < 5; i++) await act(who, L, "clave-mala", "src/app/auth-actions.ts#loginPassword", [{}, form({ email, password: `mala-${i}` })], { error: true });
+  const frenado = await act(who, L, "frenado", "src/app/auth-actions.ts#loginPassword", [{}, form({ email, password: pw })], { error: true });
+  check(who, "freno", Boolean(frenado), "");
+  rmSync(`data/intentos_entrar_${createHash("sha256").update(email.toLowerCase()).digest("hex").slice(0, 32)}.json`, { force: true });
+  await act(who, L, "entrar-otra-vez", "src/app/auth-actions.ts#loginPassword", [{}, form({ email: ` ${email.toUpperCase()} `, password: pw })]);
+  // olvidada: la misma respuesta haya cuenta o no (no se desvela qué correos tienen cuenta)
+  await act(who, L, "olvidada", "src/app/auth-actions.ts#forgotPassword", [{}, form({ email })]);
+  const a1 = said[who];
+  await act(who, L, "olvidada-sin-cuenta", "src/app/auth-actions.ts#forgotPassword", [{}, form({ email: `nadie-${R}${TEST_MAIL}` })]);
+  check(who, "misma-respuesta", a1 === said[who], `${a1} / ${said[who]}`);
+  rmSync(`data/intentos_enlace_${createHash("sha256").update(email.toLowerCase()).digest("hex").slice(0, 32)}.json`, { force: true });
+  if (u?.id) {
+    await act(u.id, L, "perfil", "src/app/actions.ts#saveProfile", [{}, profileForm({ name: "Coral Correo" })]);
+    for (const p of ["/", "/perfil", "/amigos"]) await page(u.id, L, p);
+    await act(u.id, L, "salir", "src/app/auth-actions.ts#logout", []);
+  }
+  for (const p of ["/login", "/login/crear", "/login/olvide"]) {
+    const res = await fetch(BASE + p, { headers: { cookie: `rio_lang=${L}` } });
+    steps++;
+    if (res.status !== 200) bad(who, p, "estado", res.status);
+  }
+}
+
+// ---------- 22. Android: Health Connect manda varios días y la app guarda los avisos de cada móvil ----------
+async function android() {
+  const who = `prueba-caso-android-${R}`, L = pickOne(["es", "pt", "ca"]);
+  addUser(who, "Andrés Android");
+  await act(who, L, "perfil", "src/app/actions.ts#saveProfile", [{}, profileForm({ name: "Andrés Android", sex: "male", weeklyKm: 25, longestRunKm: 12 })]);
+  const dias = Array.from({ length: 7 }, (_, i) => ({ fecha: day(-i), pasos: jitter(9000, 3000), kcalActivas: jitter(500, 200), pulsoReposo: jitter(55, 5), vfc: jitter(60, 15), sueno: 6 + rnd() * 2 }));
+  await act(who, L, "health-connect", "src/app/actions.ts#saveHealthFromApp", [{ dias }]);
+  let db = readDb(who);
+  check(who, "7-dias", db.health?.length === 7 && db.healthConnectAt, `días ${db.health?.length}`);
+  // otra vez hoy con más pasos: se cambia ese día, no se duplica
+  await act(who, L, "otra-vez", "src/app/actions.ts#saveHealthFromApp", [{ dias: [{ fecha: today, pasos: 15000 }] }]);
+  db = readDb(who);
+  check(who, "sin-duplicar", db.health?.length === 7 && db.health.find((d) => d.date === today)?.steps === 15000 && db.health.find((d) => d.date === today)?.restingHr, JSON.stringify(db.health?.find((d) => d.date === today)));
+  await act(who, L, "pasos-negativos", "src/app/actions.ts#saveHealthFromApp", [{ dias: [{ fecha: today, pasos: -5 }] }], { error: true });
+  await act(who, L, "fecha-futura", "src/app/actions.ts#saveHealthFromApp", [{ dias: [{ fecha: day(5), pasos: 100 }] }], { error: true });
+  await act(who, L, "sin-datos", "src/app/actions.ts#saveHealthFromApp", [{ dias: [{ fecha: today }] }], { error: true });
+  await act(who, L, "demasiado", "src/app/actions.ts#saveHealthFromApp", ["x".repeat(210_000)], { error: true });
+  // la guía avanzada del atajo del iPhone (en Salud) sigue en español: ya apuntado; esa pestaña se mira en español
+  await page(who, "es", "/perfil?tab=salud", { expect: ["Andrés"] });
+  for (const p of ["/sueno", "/"]) await page(who, L, p);
+  // avisos: cada móvil una vez y como mucho 5
+  const sub = (n) => ({ endpoint: `https://push.example.test/${who}/${n}`, keys: { p256dh: "BCl" + n, auth: "a" + n } });
+  await act(who, L, "push", "src/app/push-actions.ts#savePushSubscription", [sub(1), "Pixel 8"]);
+  await act(who, L, "push-repetido", "src/app/push-actions.ts#savePushSubscription", [sub(1), "Pixel 8"]);
+  check(who, "un-movil", readDb(who).push?.subs?.length === 1, `subs ${readDb(who).push?.subs?.length}`);
+  for (let n = 2; n <= 7; n++) await act(who, L, "push-varios", "src/app/push-actions.ts#savePushSubscription", [sub(n)]);
+  const subs = readDb(who).push?.subs ?? [];
+  check(who, "cinco-moviles", subs.length === 5 && subs.at(-1).endpoint.endsWith("/7"), `subs ${subs.length}`);
+  await act(who, L, "push-malo", "src/app/push-actions.ts#savePushSubscription", [{ endpoint: "http://inseguro.test/x", keys: { p256dh: "a", auth: "b" } }], { error: true });
+}
+
+// ---------- 23. Valores imposibles al registrar y un GPS que da saltos ----------
+async function limites() {
+  const who = `prueba-caso-limites-${R}`, L = pickOne(["es", "en"]);
+  addUser(who, "Lina Límites");
+  await act(who, L, "perfil", "src/app/actions.ts#saveProfile", [{}, profileForm({ name: "Lina Límites", weeklyKm: 20 })]);
+  const reg = (step, f, opts) => act(who, L, step, "src/app/actions.ts#saveActivity", [{}, form({ date: day(-1), time: "08:00", sport: "run", name: "Prueba", distanceKm: "5", duration: "28:00", feel: "bien", ...f })], opts);
+  await reg("futura", { date: day(2) }, { error: true });
+  await reg("sin-fecha", { date: "" }, { error: true });
+  await reg("deporte-raro", { sport: "ajedrez" }, { error: true });
+  await reg("demasiado-lejos", { distanceKm: "401" }, { error: true });
+  await reg("ritmo-imposible", { distanceKm: "10", duration: "20:00" }, { error: true });
+  await reg("sin-tiempo", { duration: "" , distanceKm: "5" }, { error: true });
+  await reg("fc-rara", { avgHr: "300" }, { error: true });
+  check(who, "nada-guardado", !readDb(who).activities.length, `${readDb(who).activities.length} entrenos`);
+  // lo raro pero válido sí se guarda
+  await reg("a-medianoche", { date: today, time: "23:59", distanceKm: "3", duration: "18:00", name: "Medianoche" });
+  await reg("bici-larga", { sport: "ride", distanceKm: "250", duration: "9:30:00", name: "Ultra en bici" });
+  await reg("coma-decimal", { distanceKm: "7,5", duration: "45:00", name: "Con coma" });
+  let db = readDb(who);
+  check(who, "validos", ["Medianoche", "Ultra en bici", "Con coma"].every((n) => db.activities.some((a) => a.name === n)), db.activities.map((a) => a.name).join(", "));
+  check(who, "coma", db.activities.find((a) => a.name === "Con coma")?.distanceM === 7500, String(db.activities.find((a) => a.name === "Con coma")?.distanceM));
+  // GPS: un salto de 50 km en un segundo no cuenta; uno solo o fechas futuras, no se guardan
+  const t0g = Date.parse(`${today}T06:00:00`);
+  const pts = Array.from({ length: 200 }, (_, k) => ({ t: t0g + k * 3000, lat: 40.4 + k * 4e-5, lon: -3.7, alt: 650, acc: 5 }));
+  pts.splice(100, 0, { t: pts[99].t + 1000, lat: 40.85, lon: -3.7, alt: 650, acc: 5 });
+  await act(who, L, "gps-salto", "src/app/actions.ts#saveRecordedRun", [{ sport: "run", name: "Con salto", startLocal: `${today}T06:00:00`, points: pts, rpe: 5 }]);
+  const g = readDb(who).activities.find((a) => a.name === "Con salto");
+  check(who, "salto-ignorado", g && g.distanceM > 700 && g.distanceM < 1200, `distancia ${g?.distanceM}`);
+  await act(who, L, "gps-un-punto", "src/app/actions.ts#saveRecordedRun", [{ sport: "run", name: "Uno", startLocal: `${today}T06:00:00`, points: [pts[0]], rpe: 5 }], { error: true });
+  await act(who, L, "gps-futuro", "src/app/actions.ts#saveRecordedRun", [{ sport: "run", name: "Futuro", startLocal: `${day(3)}T06:00:00`, points: pts, rpe: 5 }], { error: true });
+  await act(who, L, "gps-basura", "src/app/actions.ts#saveRecordedRun", [{ sport: "run", name: "Basura", startLocal: `${today}T06:00:00`, points: "no", rpe: 5 }], { error: true });
+  db = readDb(who);
+  if (g) await page(who, L, `/actividad/${encodeURIComponent(g.id)}`);
+  for (const p of ["/", "/estadisticas", "/perfil?tab=actividades"]) await page(who, L, p);
+}
+
+// ---------- 24. Plan terminado: la carrera ya pasó y abre la app días después ----------
+async function terminado() {
+  const who = `prueba-caso-terminado-${R}`, L = pickOne(["es", "en", "fr"]);
+  addUser(who, "Teresa Terminado");
+  await act(who, L, "perfil", "src/app/actions.ts#saveProfile", [{}, profileForm({ name: "Teresa Terminado", level: "intermedio", weeklyKm: 30, longestRunKm: 14 })]);
+  await act(who, L, "carrera", "src/app/actions.ts#saveGoal", [{}, form({ name: "10K de otoño", date: day(40), distanceKm: "10", targetTime: "50:00" })]);
+  // se adelanta el tiempo seis semanas (lunes sigue siendo lunes): la carrera fue hace dos días
+  const db = readDb(who);
+  const back = (iso) => ymd(new Date(Date.parse(`${iso.slice(0, 10)}T12:00:00`) - 42 * 864e5));
+  if (db.plan && db.goal) {
+    db.goal.date = back(db.goal.date);
+    db.plan.goal.date = back(db.plan.goal.date);
+    db.plan.createdAt = new Date(Date.now() - 42 * 864e5).toISOString();
+    for (const o of db.plan.objectives ?? []) o.date = back(o.date);
+    for (const w of db.plan.weeks) {
+      w.start = back(w.start);
+      for (const s of w.sessions) s.date = back(s.date);
+    }
+    writeDb(who, db);
+  } else bad(who, "plan", "no-cumple", "sin plan");
+  await act(who, L, "corrida", "src/app/actions.ts#saveActivity", [{}, form({ date: day(-2), time: "09:00", sport: "run", name: "10K de otoño", distanceKm: "10", duration: "49:10", feel: "bien" })]);
+  for (const p of ["/", "/plan", "/plan/actual", "/carreras", "/estadisticas", "/perfil"]) await page(who, L, p);
+  await act(who, L, "perdidas", "src/app/actions.ts#checkMissedSessions", []);
+  // otra carrera nueva: el plan viejo pasa a «anteriores» y se puede borrar
+  await act(who, L, "nueva-carrera", "src/app/actions.ts#saveGoal", [{}, form({ name: "Media de invierno", date: day(90), distanceKm: "21.0975", targetTime: "" })]);
+  const after = readDb(who);
+  check(who, "plan-nuevo", after.goal?.name === "Media de invierno" && after.plan?.weeks.length > 0, after.goal?.name);
+  for (const p of after.pastPlans ?? []) {
+    await page(who, L, `/plan/anterior/${p.id}`);
+    await act(who, L, "borrar-anterior", "src/app/actions.ts#deletePastPlan", [form({ id: p.id })]);
+  }
+  check(who, "anteriores-borrados", !(readDb(who).pastPlans ?? []).length, "");
+  for (const p of ["/plan", "/plan/actual"]) await page(who, L, p);
+}
+
 // ---------- limpieza entre rondas (con el servidor parado de escribir: entre una ronda y otra) ----------
 function limpiar() {
   for (const f of readdirSync("data")) if (["db_", "serie_", "foto_", "avatar_"].some((p) => f.startsWith(`${p}prueba-caso-`))) rmSync(`data/${f}`, { force: true });
   const doc = JSON.parse(readFileSync(USERS, "utf8"));
-  doc.users = doc.users.filter((u) => !u.id.startsWith("prueba-caso-")).map((u) => ({ ...u, friends: u.friends.filter((x) => !x.startsWith("prueba-caso-")), requests: u.requests?.filter((x) => !x.startsWith("prueba-caso-")) }));
+  // las cuentas con correo (las crea la app, con su propio id): por el dominio del correo
+  const conCorreo = doc.users.filter((u) => u.email?.endsWith(TEST_MAIL)).map((u) => u.id);
+  for (const id of conCorreo) for (const f of readdirSync("data")) if (f.includes(id)) rmSync(`data/${f}`, { force: true });
+  doc.users = doc.users.filter((u) => !u.id.startsWith("prueba-caso-") && !conCorreo.includes(u.id)).map((u) => ({ ...u, friends: u.friends.filter((x) => !x.startsWith("prueba-caso-")), requests: u.requests?.filter((x) => !x.startsWith("prueba-caso-")) }));
   writeFileSync(USERS, JSON.stringify(doc));
 }
 
-const PERSONAS = { novata, lesionado, fuerza, temporada, ingles: () => otroIdioma("en"), frances: () => otroIdioma("fr"), catalan: () => otroIdioma("ca"), portugues: () => otroIdioma("pt"), amigos, importadora, salud, grupos, errores, cambia, memoria, seVa, rutinasChat, codigo, curioso, veterana, vacaciones, recien, compartido };
+const PERSONAS = { novata, lesionado, fuerza, temporada, ingles: () => otroIdioma("en"), frances: () => otroIdioma("fr"), catalan: () => otroIdioma("ca"), portugues: () => otroIdioma("pt"), amigos, importadora, salud, grupos, errores, cambia, memoria, seVa, rutinasChat, codigo, curioso, veterana, vacaciones, recien, compartido, correo, android, limites, terminado };
 const tiemposDe = () =>
   Object.fromEntries(
     Object.entries(timings)

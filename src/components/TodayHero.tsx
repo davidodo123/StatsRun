@@ -132,7 +132,7 @@ function DayHero({ date, sessions, matches, today, locale }: { date: string; ses
     return (
       <div className="flex min-h-[14rem] flex-1 flex-col">
         <p className="text-sm font-bold tracking-[0.2em] text-accent uppercase">{eyebrow}</p>
-        <h2 className="mt-1 font-display text-[min(84px,21vw)] leading-none tracking-[0.03em] uppercase">{t("hoy.descanso")}</h2>
+        <h2 className="mt-1 font-display text-[min(84px,21vw)] leading-none tracking-[0.03em] uppercase [overflow-wrap:anywhere]">{t("hoy.descanso")}</h2>
         <p className="mt-3 flex items-center gap-2 text-ink-2">
           <Icon name="sunrise" className="h-5 w-5 shrink-0 text-accent" />
           {t("hoy.descansoTxt")}
@@ -158,7 +158,7 @@ function DayHero({ date, sessions, matches, today, locale }: { date: string; ses
   return (
     <div className="flex flex-1 flex-col">
       <p className="text-sm font-bold tracking-[0.2em] text-accent uppercase">{eyebrow}</p>
-      <h2 className={`mt-1 font-display leading-none tracking-[0.03em] uppercase ${titleSize(heroTitle(main, locale))}`}>{heroTitle(main, locale)}</h2>
+      <h2 className={`mt-1 font-display leading-none tracking-[0.03em] uppercase [overflow-wrap:anywhere] ${titleSize(heroTitle(main, locale))}`}>{heroTitle(main, locale)}</h2>
       {main.type !== "strength" && main.distanceKm > 0 ? (
         <p className="mt-3 flex items-baseline gap-2">
           <span className="font-display text-[110px] leading-[0.85] text-accent tabular">{main.distanceKm.toLocaleString(intlLocale(locale))}</span>

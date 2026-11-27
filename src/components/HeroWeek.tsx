@@ -32,9 +32,11 @@ export function HeroWeek({
   const current = heroes[sel] ? sel : today;
   return (
     <>
-      <div className="grid">
+      {/* todos los días en la misma celda (los demás, invisibles): grid-cols-1 para que la columna no se ensanche
+          con el título más largo de la semana (se salía por el lado aunque fuera de un día que no se ve) */}
+      <div className="grid grid-cols-1">
         {Object.entries(heroes).map(([date, hero]) => (
-          <div key={date} style={{ gridArea: "1 / 1" }} className={`flex flex-col ${date === current ? "" : "invisible"}`} aria-hidden={date !== current}>
+          <div key={date} style={{ gridArea: "1 / 1" }} className={`flex min-w-0 flex-col ${date === current ? "" : "invisible"}`} aria-hidden={date !== current}>
             {hero}
           </div>
         ))}
