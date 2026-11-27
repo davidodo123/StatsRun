@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
   // la imagen para compartir compone el muñeco con las imágenes de public/cuerpo: que vayan con la función
   outputFileTracingIncludes: { "/api/compartir/*": ["./public/cuerpo/**/*"] },
   experimental: {
+    // el build avisa cuando la versión de Next.js instalada tiene un fallo de seguridad publicado
+    agentUpgrade: "security",
     // volver a una pestaña ya vista en los últimos 30 s es instantáneo; las acciones que guardan datos la refrescan igual
     staleTimes: { dynamic: 30 },
     // las fotos de los entrenos llegan reducidas (~150-300 KB), pero con el resto del formulario pueden pasar de 1 MB

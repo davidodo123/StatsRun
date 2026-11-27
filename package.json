@@ -20,7 +20,7 @@
     "@capgo/capacitor-health": "^8.11.4",
     "fflate": "^0.8.3",
     "fit-file-parser": "^6.1.2",
-    "next": "16.4.2",
+    "next": "16.4.6",
     "nodemailer": "^10.2.1",
     "posthog-js": "^1.438.21",
     "posthog-node": "^5.57.1",
@@ -38,7 +38,7 @@
     "@types/react-dom": "^19",
     "@types/web-push": "3.6.4",
     "eslint": "^9",
-    "eslint-config-next": "16.4.2",
+    "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^5.0.3"
