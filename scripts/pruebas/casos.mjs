@@ -978,6 +978,142 @@ async function resumen() {
   check(who, "imagen-sin-sesion", ajena.status === 401, `estado ${ajena.status}`);
 }
 
+// ---------- 26. La IA no responde (sin clave, sin cupo o caída): aviso claro en su idioma, nada guardado ni gastado ----------
+async function sinIA() {
+  const who = `prueba-caso-sinia-${R}`, L = pickOne(["es", "en", "ca", "pt", "fr"]);
+  addUser(who, "Iria Sin IA");
+  await act(who, L, "perfil", "src/app/actions.ts#saveProfile", [{}, profileForm({ name: "Iria Sin IA", weeklyKm: 25, longestRunKm: 12, strengthPerWeek: 2 })]);
+  await act(who, L, "carrera", "src/app/actions.ts#saveGoal", [{}, form({ name: "10K", date: day(70), distanceKm: "10", targetTime: "" })]);
+  const before = readDb(who);
+  const msgs = [
+    await act(who, L, "chat", "src/app/strength-actions.ts#sendStrengthChat", [{}, form({ message: "Hazme una rutina de pierna" })], { error: true }),
+    await act(who, L, "rutinas-ia", "src/app/strength-actions.ts#generateStrengthRoutines", [{}, form({ material: "mancuernas y banco", ability: "intermedio" })], { error: true }),
+    await act(who, L, "adaptar", "src/app/actions.ts#adaptPlanWithAI", [], { error: true }),
+  ];
+  for (const m of msgs) {
+    check(who, "aviso-sin-tecnicismos", m && !/OPENROUTER|API_KEY|undefined|Error:/i.test(m), m);
+    if (L !== "es") check(who, "aviso-en-su-idioma", m && !/configurada|disponible ahora|Vuelve a/.test(m), m);
+  }
+  const after = readDb(who);
+  check(who, "sin-gastar-usos", JSON.stringify(after.aiUsage ?? {}) === JSON.stringify(before.aiUsage ?? {}), JSON.stringify(after.aiUsage));
+  check(who, "plan-igual", JSON.stringify(after.plan?.weeks) === JSON.stringify(before.plan?.weeks), "el plan cambió sin IA");
+  check(who, "chat-sin-basura", !(after.strengthChat ?? []).some((x) => x.role === "assistant"), JSON.stringify(after.strengthChat)?.slice(0, 120));
+  for (const p of ["/entrenador", "/plan/actual", "/fuerza"]) await page(who, L, p);
+}
+
+// ---------- 27. Rutinas por dentro: nueva, ficha, editar, ejercicio, día del plan y duplicar ----------
+async function rutinas() {
+  const who = `prueba-caso-rutinas2-${R}`, L = pickOne(["es", "en", "fr"]);
+  addUser(who, "Raúl Rutinas");
+  await act(who, L, "perfil", "src/app/actions.ts#saveProfile", [{}, profileForm({ name: "Raúl Rutinas", weeklyKm: 20, longestRunKm: 10, strengthPerWeek: 2, strengthStyle: "grupos", days: [0, 1, 2, 3, 4, 5, 6] })]);
+  await act(who, L, "carrera", "src/app/actions.ts#saveGoal", [{}, form({ name: "Media", date: day(jitter(100)), distanceKm: "21.0975", targetTime: "" })]);
+  const ej = (id, n = 3, kg) => ({ exerciseId: id, sets: Array.from({ length: n }, () => ({ reps: 10, ...(kg ? { kg } : {}) })), restSec: 90 });
+  await act(who, L, "rutina-pierna", "src/app/strength-actions.ts#saveRoutine", [{ name: "Pierna fuerte", exercises: [ej("Barbell_Squat", 4, 60), ej("Romanian_Deadlift", 3, 50)] }]);
+  await act(who, L, "rutina-empuje", "src/app/strength-actions.ts#saveRoutine", [{ name: "Empuje", exercises: [ej("Pushups"), ej("Dumbbell_Bench_Press", 3, 16)] }]);
+  let db = readDb(who);
+  const pierna = db.routines?.find((r) => r.name === "Pierna fuerte");
+  check(who, "rutinas", db.routines?.length === 2 && pierna, JSON.stringify(db.routines?.map((r) => r.name)));
+  if (!pierna) return;
+  await act(who, L, "dia-del-plan", "src/app/strength-actions.ts#setRoutinePlanSlot", [form({ id: pierna.id, slot: "pierna" })]);
+  db = readDb(who);
+  check(who, "slot", db.routines?.find((r) => r.id === pierna.id)?.planSlot === "pierna", "");
+  // la rutina sale en el plan los días de pierna
+  const legDays = db.plan?.weeks.flatMap((w) => w.sessions).filter((s) => s.type === "strength" && s.date >= today && s.routineId === pierna.id) ?? [];
+  check(who, "en-el-plan", legDays.length > 0, "la rutina de pierna no sale en el plan");
+  await act(who, L, "duplicar", "src/app/strength-actions.ts#duplicateRoutine", [form({ id: pierna.id })]);
+  check(who, "duplicada", (readDb(who).routines ?? []).length === 3, "");
+  for (const p of [`/fuerza/rutinas/${pierna.id}`, `/fuerza/rutinas/${pierna.id}/editar`, "/fuerza/rutinas/nueva", "/fuerza/ejercicios/Barbell_Squat", "/fuerza/ejercicios/nuevo", `/fuerza/entreno?rutina=${pierna.id}`])
+    await page(who, L, p, { expect: p === `/fuerza/rutinas/${pierna.id}` ? ["Pierna fuerte"] : [] }); // en «editar» el nombre va dentro del campo
+  // una que no existe: «No encontrado», no un error
+  const r = await fetch(`${BASE}/fuerza/rutinas/no-existe`, { headers: { cookie: cookieFor(who, L) } });
+  steps++;
+  if (r.status >= 500) bad(who, "/fuerza/rutinas/no-existe", "estado", r.status);
+  await act(who, L, "quitar-del-plan", "src/app/strength-actions.ts#setRoutinePlanSlot", [form({ id: pierna.id, slot: "no" })]);
+  for (const p of ["/fuerza", "/plan/actual"]) await page(who, L, p);
+}
+
+// ---------- 28. Comparte sus entrenos: imagen de historia y sticker, de carrera y de fuerza; las de otros, no ----------
+async function comparte() {
+  const who = `prueba-caso-comparte-${R}`, otro = `prueba-caso-comparteotro-${R}`, L = pickOne(["es", "en", "pt"]);
+  addUser(who, "Carla Comparte");
+  addUser(otro, "Óscar Otro");
+  await act(who, L, "perfil", "src/app/actions.ts#saveProfile", [{}, profileForm({ name: "Carla Comparte", sex: "female" })]);
+  await act(otro, L, "perfil", "src/app/actions.ts#saveProfile", [{}, profileForm({ name: "Óscar Otro" })]);
+  const t0c = Date.parse(`${today}T07:00:00`);
+  const pts = Array.from({ length: 300 }, (_, k) => ({ t: t0c + k * 3000, lat: 41.38 + k * 4e-5, lon: 2.17 + Math.sin(k / 30) * 2e-4, alt: 20 + (k % 50), acc: 5 }));
+  await act(who, L, "gps", "src/app/actions.ts#saveRecordedRun", [{ sport: "run", name: "Por la playa", startLocal: `${today}T07:00:00`, points: pts, rpe: 6 }]);
+  await act(who, L, "fuerza", "src/app/strength-actions.ts#finishWorkout", [{ name: "Tren superior", startLocal: `${day(-1)}T18:00:00`, durationSec: 2700, rpe: 7, workout: { exercises: [{ exerciseId: "Pushups", sets: [{ reps: 15, done: true }, { reps: 12, done: true }] }, { exerciseId: "Dumbbell_Bench_Press", sets: [{ kg: 14, reps: 10, done: true }] }] } }]);
+  const acts = readDb(who).activities;
+  for (const a of acts) {
+    for (const q of ["", "?formato=sticker"]) {
+      const res = await fetch(`${BASE}/api/compartir/${encodeURIComponent(a.id)}${q}`, { headers: { cookie: cookieFor(who, L) } });
+      steps++;
+      const ok = res.status === 200 && res.headers.get("content-type") === "image/png" && (await res.arrayBuffer()).byteLength > 5000;
+      check(who, `imagen ${a.sport}${q}`, ok, `estado ${res.status}`);
+    }
+    const ajena = await fetch(`${BASE}/api/compartir/${encodeURIComponent(a.id)}`, { headers: { cookie: cookieFor(otro, L) } });
+    steps++;
+    check(otro, "imagen-ajena", ajena.status === 404, `estado ${ajena.status}`);
+    await page(who, L, `/actividad/${encodeURIComponent(a.id)}`, { spanishOk: ["Por la playa", "Tren superior"] }); // nombres que pone ella
+  }
+  const sin = await fetch(`${BASE}/api/compartir/${encodeURIComponent(acts[0]?.id ?? "x")}`);
+  steps++;
+  check(who, "imagen-sin-sesion", sin.status === 401, `estado ${sin.status}`);
+}
+
+// ---------- 29. Hace lo que tocaba hoy: la sesión del plan queda «Hecho» en Inicio y en el plan ----------
+async function hecho() {
+  const who = `prueba-caso-hecho-${R}`, L = "es";
+  addUser(who, "Hernán Hecho");
+  await act(who, L, "perfil", "src/app/actions.ts#saveProfile", [{}, profileForm({ name: "Hernán Hecho", level: "intermedio", weeklyKm: 30, longestRunKm: 14, days: [0, 1, 2, 3, 4, 5, 6], longRunDay: 6, strengthPerWeek: 0 })]);
+  await act(who, L, "carrera", "src/app/actions.ts#saveGoal", [{}, form({ name: "15K", date: day(jitter(80)), distanceKm: "15", targetTime: "" })]);
+  const s = readDb(who).plan?.weeks.flatMap((w) => w.sessions).find((x) => x.date === today && x.type !== "strength" && x.type !== "rest" && x.distanceKm > 0);
+  if (!s) return; // hoy no toca correr (descanso o semana de carrera): nada que comprobar
+  const pace = s.pace ? Math.round((s.pace.fast + s.pace.slow) / 2) : 360;
+  const sec = Math.round(s.distanceKm * pace);
+  await act(who, L, "registrar-lo-de-hoy", "src/app/actions.ts#saveActivity", [{}, form({ date: today, time: "07:30", sport: "run", name: "Lo de hoy", distanceKm: String(s.distanceKm), duration: `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`, feel: "bien" })]);
+  const home = await page(who, L, "/");
+  check(who, "hecho-hoy", (home ?? []).some((l) => /Hecho hoy/i.test(l)), "Inicio no dice «Hecho hoy»");
+  await page(who, L, "/plan/actual");
+  // y si lo borra, vuelve a «Hoy toca»
+  const a = readDb(who).activities.find((x) => x.name === "Lo de hoy");
+  if (a) {
+    await act(who, L, "borrar", "src/app/actions.ts#deleteActivity", [form({ id: a.id })]);
+    const home2 = await page(who, L, "/");
+    check(who, "vuelve-hoy-toca", (home2 ?? []).some((l) => /Hoy toca/i.test(l)) && !(home2 ?? []).some((l) => /Hecho hoy/i.test(l)), "");
+  }
+}
+
+// ---------- 30. Fichas: carreras del calendario, entreno de fuerza y la ficha de un amigo ----------
+async function fichas() {
+  const who = `prueba-caso-fichas-${R}`, amiga = `prueba-caso-fichasamiga-${R}`, L = pickOne(["es", "ca", "fr"]);
+  addUser(who, "Fede Fichas");
+  addUser(amiga, "Ana Amiga");
+  addUser(`prueba-caso-fichasnadie-${R}`, "Nadie");
+  await act(who, L, "perfil", "src/app/actions.ts#saveProfile", [{}, profileForm({ name: "Fede Fichas" })]);
+  await act(amiga, L, "perfil", "src/app/actions.ts#saveProfile", [{}, profileForm({ name: "Ana Amiga" })]);
+  await act(amiga, L, "entreno-amiga", "src/app/actions.ts#saveActivity", [{}, form({ date: day(-1), time: "08:00", sport: "run", name: "Rodaje de Ana", distanceKm: "8", duration: "44:00", feel: "bien" })]);
+  // amigos por código
+  const code = JSON.parse(readFileSync(USERS, "utf8")).users.find((u) => u.id === amiga)?.friendCode;
+  await act(who, L, "amigos", "src/app/auth-actions.ts#addFriend", [{}, form({ code })]);
+  const ficha = await page(who, L, `/amigos/${amiga}`, { spanishOk: ["Rodaje de Ana"] }); // el nombre lo pone ella
+  check(who, "ve-a-su-amiga", (ficha ?? []).some((l) => l.includes("Ana")), "");
+  // la ficha de alguien que no es su amigo: no se ve nada suyo
+  const extrano = await fetch(`${BASE}/amigos/${who}`, { headers: { cookie: cookieFor(`prueba-caso-fichasnadie-${R}`, L) } }).then((r) => r.text()).catch(() => "");
+  steps++;
+  check(who, "privado", !extrano.includes("Fede Fichas") || extrano.includes("NEXT_HTTP_ERROR_FALLBACK"), "un desconocido ve la ficha");
+  // carreras del calendario: la lista y la primera ficha que salga
+  const list = await fetch(`${BASE}/carreras`, { headers: { cookie: cookieFor(who, L) } }).then((r) => r.text());
+  steps++;
+  const href = list.match(/href="(\/carreras\/(?:cm\/)?[^"?#]+)"/)?.[1];
+  await page(who, L, "/carreras");
+  if (href) await page(who, L, href);
+  await act(who, L, "dejar", "src/app/auth-actions.ts#unfriend", [form({ id: amiga })]);
+  const despues = await fetch(`${BASE}/amigos/${amiga}`, { headers: { cookie: cookieFor(who, L) } }).then((r) => r.text());
+  steps++;
+  check(who, "ya-no-ve", !despues.includes("Rodaje de Ana"), "tras dejar de ser amigos sigue viendo sus entrenos");
+}
+
 // ---------- limpieza entre rondas (con el servidor parado de escribir: entre una ronda y otra) ----------
 function limpiar() {
   for (const f of readdirSync("data")) if (["db_", "serie_", "foto_", "avatar_"].some((p) => f.startsWith(`${p}prueba-caso-`))) rmSync(`data/${f}`, { force: true });
@@ -989,7 +1125,7 @@ function limpiar() {
   writeFileSync(USERS, JSON.stringify(doc));
 }
 
-const PERSONAS = { novata, lesionado, fuerza, temporada, ingles: () => otroIdioma("en"), frances: () => otroIdioma("fr"), catalan: () => otroIdioma("ca"), portugues: () => otroIdioma("pt"), amigos, importadora, salud, grupos, errores, cambia, memoria, seVa, rutinasChat, codigo, curioso, veterana, vacaciones, recien, compartido, correo, android, limites, terminado, resumen };
+const PERSONAS = { novata, lesionado, fuerza, temporada, ingles: () => otroIdioma("en"), frances: () => otroIdioma("fr"), catalan: () => otroIdioma("ca"), portugues: () => otroIdioma("pt"), amigos, importadora, salud, grupos, errores, cambia, memoria, seVa, rutinasChat, codigo, curioso, veterana, vacaciones, recien, compartido, correo, android, limites, terminado, resumen, sinIA, rutinas, comparte, hecho, fichas };
 const tiemposDe = () =>
   Object.fromEntries(
     Object.entries(timings)

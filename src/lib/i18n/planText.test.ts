@@ -38,3 +38,14 @@ describe("decimales de los km del plan", () => {
     expect(planText("8 km a ritmo E (5:43–6:29 /km)", "es")).toBe("8 km a ritmo E (5:43–6:29 /km)");
   });
 });
+
+describe("Fuerza del plan con una rutina tuya", () => {
+  it("traduce lo añadido con «+» y la descripción, sin tocar el nombre de la rutina", () => {
+    expect(planText("+ Core: dead bug 3 × 10 + press Pallof 3 × 10/lado", "en")).toBe("+ Core: dead bug 3 × 10 + Pallof press 3 × 10/side");
+    expect(planText("Semana de descarga: la mitad de series, mismo peso.", "fr")).toBe("Semaine de récupération : moitié moins de séries, même charge.");
+    const d = "Tu rutina «Pierna fuerte» y, marcado con +, lo que le falta del plan para trabajar toda la pierna. Base aeróbica: volumen suave, técnica y fuerza. Construir el motor.";
+    expect(planText(d, "en")).toBe("Your routine “Pierna fuerte” and, marked with +, what the plan adds to work your whole legs. Aerobic base: easy volume, technique and strength. Build the engine.");
+    expect(planText("Tu rutina «Torso».", "pt")).toBe("A tua rotina «Torso».");
+    expect(planText(d, "es")).toBe(d);
+  });
+});

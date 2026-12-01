@@ -321,7 +321,7 @@ export async function generateStrengthRoutines(_: StrengthCoachForm, fd: FormDat
   const material = text(fd, "material", 600);
   const ability = text(fd, "ability", 1200);
   if (material.length < 3) return { error: await say("Cuéntale qué material tienes (o «nada, solo mi cuerpo»).") };
-  if (!coachConfig().configured) return { error: await say("La IA no está configurada (falta OPENROUTER_API_KEY).") };
+  if (!coachConfig().configured) return { error: await say("La IA no está disponible ahora mismo. Vuelve a intentarlo más tarde.") }; // sin la clave en el servidor: el aviso de siempre, sin tecnicismos
   const now = new Date().toISOString();
   const today = todayLocal();
   const model = strengthModel();
@@ -387,7 +387,7 @@ const MAX_CHAT = 40;
 export async function sendStrengthChat(_: FormState, fd: FormData): Promise<FormState> {
   const message = text(fd, "message", 1500);
   if (message.length < 2) return { error: await say("Escribe tu pregunta.") };
-  if (!coachConfig().configured) return { error: await say("La IA no está configurada (falta OPENROUTER_API_KEY).") };
+  if (!coachConfig().configured) return { error: await say("La IA no está disponible ahora mismo. Vuelve a intentarlo más tarde.") }; // sin la clave en el servidor: el aviso de siempre, sin tecnicismos
   const now = new Date().toISOString();
   const db = await readDbNow();
   const today = todayLocal();

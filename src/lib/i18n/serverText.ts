@@ -38,7 +38,6 @@ export const SERVER_TEXT: Record<string, Tr> = {
   "Indica la fecha de la carrera.": { en: "Enter the race date.", ca: "Indica la data de la cursa.", pt: "Indica a data da prova.", fr: "Indique la date de la course." },
   "Indica la fecha.": { en: "Enter the date.", ca: "Indica la data.", pt: "Indica a data.", fr: "Indique la date." },
   "Indica una fecha a partir de mañana.": { en: "Enter a date from tomorrow onwards.", ca: "Indica una data a partir de demà.", pt: "Indica uma data a partir de amanhã.", fr: "Indique une date à partir de demain." },
-  "La IA no está configurada (falta OPENROUTER_API_KEY).": { en: "The AI isn't set up (OPENROUTER_API_KEY is missing).", ca: "La IA no està configurada (falta OPENROUTER_API_KEY).", pt: "A IA não está configurada (falta OPENROUTER_API_KEY).", fr: "L'IA n'est pas configurée (OPENROUTER_API_KEY manquante)." },
   "La fecha debe ser al menos dentro de 3 días.": { en: "The date must be at least 3 days away.", ca: "La data ha de ser com a mínim d'aquí a 3 dies.", pt: "A data tem de ser pelo menos daqui a 3 dias.", fr: "La date doit être au moins dans 3 jours." },
   "La fecha no puede ser futura.": { en: "The date can't be in the future.", ca: "La data no pot ser futura.", pt: "A data não pode ser futura.", fr: "La date ne peut pas être dans le futur." },
   "La foto no es válida o es demasiado grande.": { en: "The photo isn't valid or is too large.", ca: "La foto no és vàlida o és massa gran.", pt: "A foto não é válida ou é demasiado grande.", fr: "La photo n'est pas valide ou est trop lourde." },

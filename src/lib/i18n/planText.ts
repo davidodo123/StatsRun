@@ -10,6 +10,9 @@ type Tr = Partial<Record<Exclude<Locale, "es">, string>>;
 export const EXACT: Record<string, Tr> = {
   // zona de la sesión de carrera
   Carrera: { en: "Race" },
+  // pasos de la fuerza del plan (routinePlan.ts) en semanas de descarga o de fase específica
+  "Semana de descarga: la mitad de series, mismo peso.": { en: "Recovery week: half the sets, same weight." },
+  "Fase específica: 1-2 series menos por ejercicio, lejos del fallo.": { en: "Specific phase: 1-2 fewer sets per exercise, well short of failure." },
   // foco de la semana
   "Base aeróbica: volumen suave, técnica y fuerza. Construir el motor.": { en: "Aerobic base: easy volume, technique and strength. Build the engine." },
   "Construcción: umbral y VO2max. Subir la cilindrada.": { en: "Build: threshold and VO2max. Raise your ceiling." },
@@ -197,11 +200,35 @@ export const PATTERNS: [RegExp, Tr][] = [
 ];
 
 /** Un texto del plan en el idioma (si no hay traducción, se queda en español). */
+// descripción de la fuerza del plan con una rutina tuya (routinePlan.ts), sin el español
+type NotEs = Exclude<Locale, "es">;
+const ROUTINE_ONLY: Record<NotEs, (name: string) => string> = {
+  en: (n) => `Your routine “${n}”.`,
+  ca: (n) => `La teva rutina «${n}».`,
+  pt: (n) => `A tua rotina «${n}».`,
+  fr: (n) => `Ta routine « ${n} ».`,
+};
+const ROUTINE_PLUS: Record<NotEs, (name: string, legs: boolean) => string> = {
+  en: (n, legs) => `Your routine “${n}” and, marked with +, what the plan adds to work ${legs ? "your whole legs" : "your whole upper body"}.`,
+  ca: (n, legs) => `La teva rutina «${n}» i, marcat amb +, el que li falta del pla per treballar ${legs ? "tota la cama" : "tot el tren superior"}.`,
+  pt: (n, legs) => `A tua rotina «${n}» e, marcado com +, o que lhe falta do plano para trabalhar ${legs ? "a perna toda" : "todo o tronco superior"}.`,
+  fr: (n, legs) => `Ta routine « ${n} » et, marqué d'un +, ce que le plan ajoute pour travailler ${legs ? "toute la jambe" : "tout le haut du corps"}.`,
+};
+
 export function planText(s: string, locale: Locale): string {
   if (!s) return s;
   // los km se guardan con punto («Tirada larga 12.5 km»): coma decimal en todos los idiomas menos en inglés
   const decimals = (x: string) => (locale === "en" ? x : x.replace(/(\d)\.(\d)/g, "$1,$2"));
   if (locale === "es") return decimals(s);
+  // lo que el plan añade a una rutina tuya («+ 3 × 8-12 press de hombro…»): se traduce lo de después del «+ »
+  if (s.startsWith("+ ")) return `+ ${planText(s.slice(2), locale)}`;
+  // «Tu rutina «Pierna» y, marcado con +, lo que le falta… <descripción de la plantilla>» (routinePlan.ts)
+  const mine = /^Tu rutina «(.+?)»(?: y, marcado con \+, lo que le falta del plan para trabajar (toda la pierna|todo el tren superior))?\. ?([\s\S]*)$/.exec(s);
+  if (mine) {
+    const [, name, part, rest] = mine;
+    const head = part ? ROUTINE_PLUS[locale](name, part === "toda la pierna") : ROUTINE_ONLY[locale](name);
+    return rest ? `${head} ${planText(rest, locale)}` : head;
+  }
   const more = locale === "en" ? undefined : PLAN_MORE[locale];
   const exact = EXACT[s]?.[locale] ?? more?.exact[s];
   if (exact) return exact;

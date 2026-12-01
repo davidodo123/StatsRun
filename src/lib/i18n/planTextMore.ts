@@ -7,6 +7,8 @@ type More = { exact: Record<string, string>; patterns: string[] };
 const ca: More = {
   exact: {
     Carrera: "Cursa",
+    "Semana de descarga: la mitad de series, mismo peso.": "Setmana de descàrrega: la meitat de sèries, el mateix pes.",
+    "Fase específica: 1-2 series menos por ejercicio, lejos del fallo.": "Fase específica: 1-2 sèries menys per exercici, lluny de la fallada.",
     "Base aeróbica: volumen suave, técnica y fuerza. Construir el motor.": "Base aeròbica: volum suau, tècnica i força. Construir el motor.",
     "Construcción: umbral y VO2max. Subir la cilindrada.": "Construcció: llindar i VO2max. Pujar la cilindrada.",
     "Específico: ritmo de carrera y tiradas largas de calidad.": "Específic: ritme de cursa i tirades llargues de qualitat.",
@@ -190,6 +192,8 @@ const ca: More = {
 const pt: More = {
   exact: {
     Carrera: "Prova",
+    "Semana de descarga: la mitad de series, mismo peso.": "Semana de descarga: metade das séries, o mesmo peso.",
+    "Fase específica: 1-2 series menos por ejercicio, lejos del fallo.": "Fase específica: 1-2 séries a menos por exercício, longe da falha.",
     "Base aeróbica: volumen suave, técnica y fuerza. Construir el motor.": "Base aeróbia: volume suave, técnica e força. Construir o motor.",
     "Construcción: umbral y VO2max. Subir la cilindrada.": "Construção: limiar e VO2max. Subir a cilindrada.",
     "Específico: ritmo de carrera y tiradas largas de calidad.": "Específico: ritmo de prova e longões de qualidade.",
@@ -373,6 +377,8 @@ const pt: More = {
 const fr: More = {
   exact: {
     Carrera: "Course",
+    "Semana de descarga: la mitad de series, mismo peso.": "Semaine de récupération : moitié moins de séries, même charge.",
+    "Fase específica: 1-2 series menos por ejercicio, lejos del fallo.": "Phase spécifique : 1-2 séries de moins par exercice, loin de l'échec.",
     "Base aeróbica: volumen suave, técnica y fuerza. Construir el motor.": "Base aérobie : volume facile, technique et renfo. Construire le moteur.",
     "Construcción: umbral y VO2max. Subir la cilindrada.": "Développement : seuil et VO2max. Augmenter la cylindrée.",
     "Específico: ritmo de carrera y tiradas largas de calidad.": "Spécifique : allure course et sorties longues de qualité.",

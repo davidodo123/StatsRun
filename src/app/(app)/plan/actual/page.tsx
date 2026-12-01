@@ -294,7 +294,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/plan/actual
                 <ChipLink href="/entrenador">{t("plan.pideCambio")}</ChipLink>
               </div>
             ) : (
-              <p className="text-sm text-ink-2">{t("plan.sinIA", { clave: "OPENROUTER_API_KEY" })}</p>
+              <p className="text-sm text-ink-2">{t("plan.sinIA")}</p>
             )}
           </Card>
           <Card title={t("plan.fuerzaIA")} subtitle={t("plan.rutinasMaterial")}>

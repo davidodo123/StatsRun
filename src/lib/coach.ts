@@ -418,7 +418,10 @@ export async function adaptIfMissed(uid: string): Promise<void> {
 
 async function run(uid: string, request?: string): Promise<CoachResult> {
   const { configured, model } = coachConfig();
-  if (!configured) return { ok: false, changed: 0, message: "Falta OPENROUTER_API_KEY en .env.local." };
+  if (!configured) {
+    console.warn("IA: falta OPENROUTER_API_KEY");
+    return { ok: false, changed: 0, message: "La IA no está disponible ahora mismo. Vuelve a intentarlo más tarde." };
+  }
   const today = todayLocal();
   const db = await readDbNow(uid);
   const built = buildContext(db, today);
