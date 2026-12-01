@@ -1,4 +1,6 @@
 import "server-only";
+// los textos de los cinco idiomas (por si algo traduce antes de que instrumentation.ts los cargue)
+import "./all";
 import { cookies, headers } from "next/headers";
 import { getDb } from "../db";
 import { viewCache } from "../session";

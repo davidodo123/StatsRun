@@ -18,6 +18,6 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  // todo salvo los estáticos, iconos, imágenes de public, manifest, service worker y pantalla sin conexión (los pide el navegador sin credenciales)
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|offline.html|.*\\.(?:png|svg|webp)$).*)"],
+  // todo salvo los estáticos, iconos, imágenes de public, manifest, service worker, pantalla sin conexión y textos de cada idioma (los pide el navegador sin credenciales)
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|offline.html|i18n/|.*\\.(?:png|svg|webp)$).*)"],
 };

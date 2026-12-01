@@ -403,7 +403,7 @@ async function salud() {
   const a = ACTIONS["src/app/actions.ts#newHealthKey"];
   steps++;
   const r = await fetch(BASE + a.path, { method: "POST", headers: { "Next-Action": a.id, Accept: "text/x-component", Origin: BASE, cookie: cookieFor(who), "Content-Type": "text/plain;charset=UTF-8" }, body: "[]" });
-  const token = (await r.text()).match(/rio_[A-Za-z0-9_-]+/)?.[0];
+  const token = (await r.text()).match(/rio_[A-Za-z0-9_-]{20,}/)?.[0]; // no «rio_lang» (la cookie del idioma sale en la página)
   check(who, "clave", Boolean(token), "");
   if (!token) return;
   const send = async (body, key = token) => {

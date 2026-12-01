@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "predev": "node scripts/build-knowledge.mjs",
+    "predev": "node scripts/build-knowledge.mjs && jiti scripts/build-i18n.ts",
     "dev": "next dev",
-    "prebuild": "node scripts/build-knowledge.mjs",
+    "prebuild": "node scripts/build-knowledge.mjs && jiti scripts/build-i18n.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -39,6 +39,7 @@
     "@types/web-push": "3.6.4",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "jiti": "2.7.0",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^5.0.3"

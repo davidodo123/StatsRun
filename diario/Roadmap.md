@@ -251,6 +251,10 @@ Usuarios ficticios solo en local (`scripts/pruebas/usuarios.ts`: perfiles, objet
 
 ## 🏗️ Infraestructura (escalar la app) → [[Infraestructura]]
 Para cuando crezca: base de datos, servidor, costes y administración. Se hace según haga falta, no todo ya.
+- [x] **La app tarda al abrirse** (David, 2026-12-01): medido. Lo que lleva tus datos se calcula en Washington (iad1, con la base de datos): ~0,25 s por pantalla desde España y >1 s si el servidor está dormido. Y la app descargaba 460 KB de JavaScript, otra vez enteros tras cada versión publicada → [[Decisiones#App más rápida al abrir]]
+- [x] PostHog (métricas) solo para quien las acepta y después de pintar: −101 KB al abrir la app (de 459 a 358 KB) — *2026-12-01*
+- [x] Mandar al móvil solo los textos de su idioma — *2026-12-01 (David: «sigue con los textos»): el español va dentro y los demás en su propio archivo (`public/i18n/`, con huella, guardado para siempre) que el móvil baja antes de pintar; en el servidor, los cinco. Sin tocar los 58 componentes. JavaScript al abrir: de 459 KB a 234 KB (más 28 KB en los otros idiomas)* → [[Decisiones#App más rápida al abrir]]
+- [ ] Llevar el servidor y la base de datos a Europa (Vercel `fra1` o `cdg1` + Upstash en Frankfurt): −0,1-0,2 s en cada pantalla. Hace falta que David cree la base de datos nueva en Upstash y cambie sus variables en Vercel; los datos se copian con `scripts/backup-restore.mjs`
 - [ ] Mirar en el panel de Upstash las peticiones del mes y el espacio usado, y apuntarlo en [[Infraestructura]] (cuánto margen queda)
 - [ ] Activar los avisos por correo de Upstash y Vercel al acercarse a los límites
 - [x] Panel de administración (solo David): usuarios, activos esta semana, tamaño de cada documento, uso de la IA y última copia de seguridad — *`/admin` hecho 2026-10-25 y resumen en `/api/admin/resumen`, que ya sale en el Centro de Operaciones; `ADMIN_EMAILS` puesto en Vercel* → [[Decisiones#Panel de administración]]

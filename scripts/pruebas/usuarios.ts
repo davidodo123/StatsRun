@@ -4,6 +4,7 @@
 //
 //   npx jiti scripts/pruebas/usuarios.ts 1000 <informe.json>    crea los usuarios y escribe los fallos de reglas
 //   npx jiti scripts/pruebas/usuarios.ts --borrar                los quita (y sus amistades)
+import "../../src/lib/i18n/all"; // los textos de los cinco idiomas (como en el servidor)
 import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { applyBlockedDates, applyTuneUpRaces, availableDaysOf, generateSeason, keepPastWeeks } from "../../src/lib/engine/planner";

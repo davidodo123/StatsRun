@@ -4,6 +4,11 @@ import "./globals.css";
 import { ServiceWorkerRegister } from "@/components/Pwa";
 import { NativeBridge } from "@/components/NativeBridge";
 import { RotateHint } from "@/components/RotateHint";
+import I18N_FILES from "@/lib/i18n/generated/files.json";
+
+// Antes de pintar, los textos del idioma de este móvil (el español ya va dentro): el de la cookie o, sin ella, el del
+// navegador (lo mismo que hace el servidor). Bloquea a propósito: así no se ve nunca un texto sin traducir.
+const I18N_LOADER = `(function(){try{var F=${JSON.stringify(I18N_FILES)};var m=document.cookie.match(/(?:^|; )rio_lang=([a-z]{2})/);var l=m&&m[1];if(!l){var n=navigator.languages||[navigator.language||""];for(var i=0;i<n.length;i++){var c=String(n[i]).slice(0,2).toLowerCase();if(F[c]||c==="es"){l=c;break}}}if(l&&F[l])document.write('<script src="'+F[l]+'"><\\/script>')}catch(e){}})();`;
 
 // estilo Volt (elegido por David 2026-10-24): Inter para el texto y Anton, condensada, solo en títulos y cifras grandes
 const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
@@ -31,6 +36,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // fondo negro ya en la etiqueta: mientras llega la hoja de estilos (cobertura mala) no se ve una pantalla en blanco
     <html lang="es" className={`h-full antialiased ${body.variable} ${heading.variable}`} style={{ backgroundColor: "#0f0f0f", colorScheme: "dark" }}>
+      <head>
+        {/* tiene que llegar antes de pintar (ver I18N_LOADER) */}
+        <script dangerouslySetInnerHTML={{ __html: I18N_LOADER }} />
+      </head>
       <body className="flex min-h-full" style={{ backgroundColor: "#000", color: "#fff" }}>
         {children}
         <ServiceWorkerRegister />

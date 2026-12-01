@@ -4,6 +4,7 @@
 //
 //   DEMO_PASS=... npx jiti scripts/demo-video/seed.ts      crea (o rehace) los usuarios demo
 //   npx jiti scripts/demo-video/seed.ts --borrar           los quita
+import "../../src/lib/i18n/all"; // los textos de los cinco idiomas (como en el servidor)
 import { randomBytes, scryptSync } from "node:crypto";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";

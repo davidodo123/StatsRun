@@ -1214,3 +1214,23 @@ Fuentes: screensdesign.com, posthog.com/pricing, revenuecat.com/pricing, revenue
 - **Gratis** para todos: es lo que más se comparte y trae gente nueva. Alternativas: el anual en Premium, o todo Premium.
 - **Contenido**: running (km, horas, salidas, desnivel, la más larga, la más rápida, comparación con el periodo anterior), fuerza (entrenos, series, kilos, ejercicio favorito, músculos), récords y logros (mejores tiempos batidos, de fuerza, logros desbloqueados, VDOT) y datos (días activos, racha, día y hora favoritos, pasos, sueño, con quién y «tipo de atleta»).
 
+## App más rápida al abrir
+*2026-12-01*
+
+- David nota la app lenta, sobre todo al abrirla. Medido desde España:
+  - El control de sesión y lo que no lleva datos se sirve desde París: ~0,15 s.
+  - Lo que lleva tus datos se calcula en Washington (iad1), junto a la base de datos (Upstash, iad1): ~0,25 s por pantalla y >1 s si el servidor estaba dormido (arranque en frío).
+  - El móvil descargaba 460 KB de JavaScript (comprimido) al abrir. El service worker lo guarda, pero cada versión publicada cambia los nombres y se vuelve a bajar entero: tras cada subida, el primer arranque es lento.
+- Hecho: PostHog (~100 KB) ya no se descarga si no se aceptaron las métricas, y si se aceptaron, después de pintar la app (`lib/posthogLazy.ts`). De 459 a 358 KB.
+- Pendiente de decidir:
+  - ~~Textos: van los 5 idiomas~~ → hecho el mismo día (abajo).
+  - Europa: mover funciones y base de datos (las dos juntas: si solo se mueven las funciones, cada lectura cruzaría el Atlántico y sería peor). Lo tiene que crear David en Upstash (y en Vercel, la región y las variables).
+- **Textos por idioma** (David: «sigue con los textos»). Cómo:
+  - `translator()` sigue igual para todos los componentes, pero ya no lleva dentro los cinco idiomas: el español va en la app (`lib/i18n/generated/es.json`) y los demás se registran.
+  - En el servidor, los cinco (`lib/i18n/all.ts`, desde `instrumentation.ts`, `session.ts` y `server.ts`; también en las pruebas y los scripts).
+  - En el móvil, el de cada uno: `public/i18n/<idioma>.<huella>.js`, que la cabecera de la página carga antes de pintar según la cookie del idioma (o, sin cookie, el del navegador, como hace el servidor). Bloquea a propósito, para que no se vea nunca un texto sin traducir.
+  - Al iniciar sesión se pone la cookie con el idioma de la cuenta. Si aun así falta (un móvil sin cookie con la cuenta en otro idioma), se pone la cookie y la página se recarga una vez.
+  - Se generan antes de cada build (`scripts/build-i18n.ts`); una prueba falla si no están al día.
+  - Alternativa descartada: pasar el diccionario por un contexto de React y cambiar los 58 componentes (más cambios y el mismo resultado).
+  - Resultado: de 459 KB (antes de PostHog) a 234 KB al abrir la app en español; 262 KB en los otros idiomas.
+

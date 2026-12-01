@@ -14,6 +14,10 @@ const nextConfig: NextConfig = {
       { source: "/ingest/:path*", destination: "https://eu.i.posthog.com/:path*" },
     ];
   },
+  // los textos de cada idioma llevan su huella en el nombre (scripts/build-i18n.ts): se pueden guardar para siempre
+  async headers() {
+    return [{ source: "/i18n/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }];
+  },
   skipTrailingSlashRedirect: true,
   // la imagen para compartir compone el muñeco con las imágenes de public/cuerpo: que vayan con la función
   outputFileTracingIncludes: { "/api/compartir/*": ["./public/cuerpo/**/*"] },

@@ -1,4 +1,7 @@
 import "server-only";
+// los textos de los cinco idiomas (por si algo traduce antes de que instrumentation.ts los cargue)
+import "./i18n/all";
+import { LANG_COOKIE, isLocale } from "./i18n";
 // Sesión en una cookie firmada (HMAC): "<userId>.<caducidad>.<firma>".
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
@@ -111,6 +114,13 @@ export async function startSession(uid: string): Promise<void> {
     path: "/",
     maxAge: MAX_AGE_DAYS * 86400,
   });
+  // el idioma de la cuenta en la cookie de este dispositivo: así el móvil baja sus textos antes de pintar (layout.tsx)
+  try {
+    const { readDbNow } = await import("./db"); // aquí dentro: db.ts ya importa este archivo
+    const lang = (await readDbNow(uid)).lang;
+    const jar = await cookies();
+    if (isLocale(lang) && !jar.get(LANG_COOKIE)) jar.set(LANG_COOKIE, lang, { path: "/", maxAge: 365 * 86400, sameSite: "lax", secure: process.env.NODE_ENV === "production" });
+  } catch {}
 }
 
 export async function endSession(): Promise<void> {

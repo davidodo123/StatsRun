@@ -1,12 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import posthog from "posthog-js";
 import { useEffect, useState } from "react";
 import { translator, type Locale } from "@/lib/i18n";
 import { CONSENT_KEY } from "./analyticsConsent";
-
-const enabled = Boolean(process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN);
+import { analyticsEnabled as enabled, onIdle, withPosthog } from "@/lib/posthogLazy";
 type Choice = "si" | "no" | undefined;
 
 function readChoice(): Choice {
@@ -21,15 +19,17 @@ function readChoice(): Choice {
 function setChoice(yes: boolean, uid?: string) {
   try {
     localStorage.setItem(CONSENT_KEY, yes ? "si" : "no");
-    if (yes) {
-      // hasta ahora todo iba en memoria: desde aquí ya se guarda el id del navegador
-      posthog.set_config({ persistence: "localStorage+cookie" });
-      posthog.opt_in_capturing();
-      if (uid) posthog.identify(uid);
-    } else {
-      posthog.opt_out_capturing();
-      posthog.reset();
-    }
+    // al aceptar se descarga ahora; al rechazar, solo si ya estaba cargado (para borrar su id)
+    if (yes)
+      withPosthog((posthog) => {
+        posthog.opt_in_capturing();
+        if (uid) posthog.identify(uid);
+      }, true);
+    else
+      withPosthog((posthog) => {
+        posthog.opt_out_capturing();
+        posthog.reset();
+      });
   } catch {}
 }
 
@@ -41,9 +41,7 @@ export function Analytics({ uid, locale = "es" }: { uid: string; locale?: Locale
     if (!enabled) return;
     const c = readChoice();
     if (c === "si") {
-      try {
-        posthog.identify(uid);
-      } catch {}
+      onIdle(() => withPosthog((posthog) => posthog.identify(uid)));
       // eslint-disable-next-line react-hooks/set-state-in-effect -- la elección vive en el navegador
     } else if (c === undefined) setAsk(true);
   }, [uid]);
@@ -103,7 +101,5 @@ export function AnalyticsToggle({ locale = "es" }: { locale?: Locale }) {
 
 /** Al cerrar sesión: que el siguiente que use el navegador no herede el usuario. */
 export function resetAnalytics() {
-  try {
-    if (enabled) posthog.reset();
-  } catch {}
+  withPosthog((posthog) => posthog.reset());
 }

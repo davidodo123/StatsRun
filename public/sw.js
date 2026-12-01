@@ -71,7 +71,8 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (url.pathname.startsWith("/_next/static/") || /\.(png|svg)$/.test(url.pathname)) {
+  // también los textos de cada idioma (/i18n/<idioma>.<huella>.js): su nombre cambia con sus textos
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/i18n/") || /\.(png|svg)$/.test(url.pathname)) {
     event.respondWith(
       caches.match(req).then(
         (hit) =>

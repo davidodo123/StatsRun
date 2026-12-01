@@ -1,5 +1,10 @@
 import type { Instrumentation } from "next";
 
+// Los textos de los cinco idiomas en el servidor (en el navegador solo va el de cada uno: lib/i18n/index.ts)
+export async function register() {
+  await import("./lib/i18n/all");
+}
+
 // Errores del servidor a PostHog (si hay clave del proyecto). Van sin cookies ni datos del usuario:
 // solo el error y la ruta; se une al usuario si su navegador ya tiene el id de PostHog (aceptó las métricas).
 export const onRequestError: Instrumentation.onRequestError = async (err, request, context) => {

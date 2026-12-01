@@ -1,11 +1,10 @@
 // Idiomas de la app. El español es el original: sus claves mandan y los demás tienen que traducirlas todas
 // (TypeScript avisa si falta alguna). Funciona igual en el servidor y en el navegador: el idioma llega como prop.
-import { es } from "./es";
-import { en } from "./en";
-import { ca } from "./ca";
-import { pt } from "./pt";
-import { fr } from "./fr";
-import { AREAS } from "./areas";
+// Para no mandar al móvil los cinco idiomas (141 KB), aquí solo va el español (generated/es.json); los demás se registran:
+// en el servidor, todos (all.ts, desde instrumentation.ts); en el navegador, el de cada uno (public/i18n/, antes de pintar).
+import type { es } from "./es";
+import type { AREAS } from "./areas";
+import ES from "./generated/es.json";
 
 export const LOCALES = ["es", "en", "ca", "pt", "fr"] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -24,16 +23,41 @@ type KeysOf<A> = A extends { es: infer E } ? keyof E : never;
 type AreaKey = KeysOf<(typeof AREAS)[number]>;
 export type Key = keyof typeof es | AreaKey;
 export type Dict = Record<Key, string>;
-const merge = (l: Locale, base: Record<string, string>) => Object.assign({}, base, ...AREAS.map((a) => a[l])) as Dict;
-const DICTS: Record<Locale, Dict> = { es: merge("es", es), en: merge("en", en), ca: merge("ca", ca), pt: merge("pt", pt), fr: merge("fr", fr) };
+const ES_DICT = ES as Dict;
+
+// los idiomas cargados: en el servidor, los cinco; en el navegador, el de cada uno (lo deja public/i18n/<idioma>.js en self.__I18N__)
+type Registry = Partial<Record<Locale, Dict>>;
+const registry = (): Registry => ((globalThis as { __I18N__?: Registry }).__I18N__ ??= {});
+
+/** Deja disponibles estos idiomas para translator() (all.ts lo hace con los cinco). */
+export function registerDicts(dicts: Registry) {
+  Object.assign(registry(), dicts);
+}
+
+// en el navegador, un idioma que no ha llegado (p. ej. un móvil sin la cookie del idioma, con el de la cuenta en otro):
+// se apunta en la cookie y se recarga una vez para que llegue; mientras, en español
+function missing(locale: Locale) {
+  if (typeof window === "undefined") return;
+  try {
+    if (sessionStorage.getItem("rio-i18n-recarga") === locale) return;
+    sessionStorage.setItem("rio-i18n-recarga", locale);
+    document.cookie = `${LANG_COOKIE}=${locale}; path=/; max-age=${365 * 86400}; samesite=lax`;
+    setTimeout(() => location.reload(), 0);
+  } catch {}
+}
 
 export const isLocale = (x: unknown): x is Locale => typeof x === "string" && (LOCALES as readonly string[]).includes(x);
 
 /** Traductor: t("nav.inicio"), t("inicio.hola", { nombre: "David" }) sustituye {nombre}. */
 export function translator(locale: Locale) {
-  const d = DICTS[locale] ?? DICTS.es;
+  let d = locale === "es" ? ES_DICT : registry()[locale];
+  if (!d) {
+    missing(locale);
+    d = ES_DICT;
+  }
+  const dict = d;
   return (key: Key, vars?: Record<string, string | number>) => {
-    let s = d[key] ?? DICTS.es[key] ?? key;
+    let s = dict[key] ?? ES_DICT[key] ?? key;
     if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
     return s;
   };
