@@ -36,3 +36,4 @@ Bandeja de entrada. Apunta aquí lo que se te ocurra, sin ordenar ni pulir. Cuan
 - ~~Compartir el entreno en Instagram o WhatsApp, con el cuerpo humano o el recorrido~~ → [[Roadmap]] Fase 7.2
 - ~~Chat de IA que te haga la rutina~~ y ~~registrar entrenos por voz~~ → [[Roadmap]] Fase 7.3
 - ~~Grabar la carrera con la ubicación del móvil~~ → [[Roadmap]] Fase 7.4
+- ~~Wrapped del mes y del año~~ (2026-12-01) → [[Roadmap]] Fase 11

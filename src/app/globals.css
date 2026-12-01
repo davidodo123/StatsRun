@@ -279,6 +279,15 @@ input.input::-webkit-date-and-time-value {
   }
 }
 
+/* Resumen del mes o del año: la barra de la historia que se está viendo se llena */
+@keyframes wr-progress {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
 @keyframes exercise-frame {
   0%,
   42% {

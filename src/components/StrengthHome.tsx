@@ -7,6 +7,7 @@ import { activePlace, findExercise, exerciseName } from "@/lib/strength/catalog"
 import { muscleSets, workoutSets, workoutVolume } from "@/lib/strength/workouts";
 import { MUSCLES } from "@/lib/strength/labels";
 import { MuscleMap } from "./MuscleMap";
+import { WrappedBanner } from "./WrappedBanner";
 import { fmtDuration } from "@/lib/format";
 import { addDays } from "@/lib/dates";
 import { getT } from "@/lib/i18n/server";
@@ -72,6 +73,7 @@ export async function StrengthHome({ title, subtitle }: { title?: string; subtit
           </Link>
         }
       />
+      <WrappedBanner activities={db.activities} today={await viewToday()} locale={locale} />
       <nav className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface" aria-label={t("fh.empezar")}>
         {(
           [

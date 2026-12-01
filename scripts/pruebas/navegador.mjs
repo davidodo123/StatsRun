@@ -40,7 +40,7 @@ const ids = process.env.NAV_IDS ? process.env.NAV_IDS.split(",") : all.filter((_
 
 function pagesFor(id) {
   const db = JSON.parse(readFileSync(`data/db_${id}.json`, "utf8"));
-  const pages = ["/", "/plan", "/plan/actual", "/plan/al-momento", "/fuerza", "/fuerza/ejercicios", "/fuerza/ejercicios/Pushups", "/perfil", "/perfil?tab=running", "/perfil?tab=fuerza", "/perfil?tab=actividades", "/perfil?tab=salud", "/registrar", "/estadisticas", "/amigos", "/entrenador", "/carreras", "/sueno", "/premium", "/ajustes"];
+  const pages = ["/", "/plan", "/plan/actual", "/plan/al-momento", "/fuerza", "/fuerza/ejercicios", "/fuerza/ejercicios/Pushups", "/perfil", "/perfil?tab=running", "/perfil?tab=fuerza", "/perfil?tab=actividades", "/perfil?tab=salud", "/registrar", "/estadisticas", "/amigos", "/entrenador", "/carreras", "/sueno", "/premium", "/ajustes", "/resumen"];
   const routine = db.routines?.[0]?.id;
   if (routine) pages.push(`/fuerza/entreno?rutina=${encodeURIComponent(routine)}`);
   const act = db.activities?.find((a) => a.sport === "run")?.id ?? db.activities?.[0]?.id;

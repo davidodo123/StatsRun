@@ -948,6 +948,36 @@ async function terminado() {
   for (const p of ["/plan", "/plan/actual"]) await page(who, L, p);
 }
 
+// ---------- 25. Resumen del mes y del año (wrapped): historias, imagen para compartir y periodos que no tocan ----------
+async function resumen() {
+  const who = `prueba-caso-resumen-${R}`, L = pickOne(["es", "en", "ca", "pt", "fr"]);
+  addUser(who, "Rebeca Resumen");
+  await act(who, L, "perfil", "src/app/actions.ts#saveProfile", [{}, profileForm({ name: "Rebeca Resumen", weeklyKm: 30, longestRunKm: 14, strengthPerWeek: 2 })]);
+  await act(who, L, "demo", "src/app/actions.ts#loadDemo", []);
+  const prev = new Date(now.getFullYear(), now.getMonth() - 1, 15);
+  const mes = `${prev.getFullYear()}-${pad(prev.getMonth() + 1)}`;
+  const lista = await page(who, L, "/resumen");
+  check(who, "lista-con-el-mes", (lista ?? []).length > 5, "");
+  await page(who, L, `/resumen/${mes}`);
+  // el año: desde diciembre; antes, no existe todavía
+  // «no encontrado»: con la página en streaming el código ya ha salido (200), así que se mira la señal de Next en la página
+  const missing = async (path) => {
+    const r = await fetch(BASE + path, { headers: { cookie: cookieFor(who, L) }, redirect: "manual" });
+    steps++;
+    return r.status === 404 || (await r.text()).includes("NEXT_HTTP_ERROR_FALLBACK;404");
+  };
+  if (now.getMonth() === 11) check(who, "anio-en-diciembre", !(await missing(`/resumen/${now.getFullYear()}`)), "");
+  else check(who, "anio-aun-no", await missing(`/resumen/${now.getFullYear()}`), "");
+  check(who, "mes-si-existe", !(await missing(`/resumen/${mes}`)), "");
+  for (const path of [`/resumen/${now.getFullYear() + 1}-01`, "/resumen/hola", "/resumen/1999-05"]) check(who, `no-existe ${path}`, await missing(path), "");
+  const img = await fetch(`${BASE}/api/resumen/${mes}?lang=${L}`, { headers: { cookie: cookieFor(who, L) } });
+  steps++;
+  check(who, "imagen", img.status === 200 && img.headers.get("content-type") === "image/png" && (await img.arrayBuffer()).byteLength > 10000, `estado ${img.status}`);
+  const ajena = await fetch(`${BASE}/api/resumen/${mes}`);
+  steps++;
+  check(who, "imagen-sin-sesion", ajena.status === 401, `estado ${ajena.status}`);
+}
+
 // ---------- limpieza entre rondas (con el servidor parado de escribir: entre una ronda y otra) ----------
 function limpiar() {
   for (const f of readdirSync("data")) if (["db_", "serie_", "foto_", "avatar_"].some((p) => f.startsWith(`${p}prueba-caso-`))) rmSync(`data/${f}`, { force: true });
@@ -959,7 +989,7 @@ function limpiar() {
   writeFileSync(USERS, JSON.stringify(doc));
 }
 
-const PERSONAS = { novata, lesionado, fuerza, temporada, ingles: () => otroIdioma("en"), frances: () => otroIdioma("fr"), catalan: () => otroIdioma("ca"), portugues: () => otroIdioma("pt"), amigos, importadora, salud, grupos, errores, cambia, memoria, seVa, rutinasChat, codigo, curioso, veterana, vacaciones, recien, compartido, correo, android, limites, terminado };
+const PERSONAS = { novata, lesionado, fuerza, temporada, ingles: () => otroIdioma("en"), frances: () => otroIdioma("fr"), catalan: () => otroIdioma("ca"), portugues: () => otroIdioma("pt"), amigos, importadora, salud, grupos, errores, cambia, memoria, seVa, rutinasChat, codigo, curioso, veterana, vacaciones, recien, compartido, correo, android, limites, terminado, resumen };
 const tiemposDe = () =>
   Object.fromEntries(
     Object.entries(timings)

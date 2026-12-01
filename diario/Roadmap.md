@@ -352,6 +352,14 @@ En Estadísticas / «Tú»:
 Entrenos:
 - [/] **Entrenos al momento**: «Más fácil», «Constante», «Más difícil» o «Variedad», 3-4 sesiones cada uno con tiempo, distancia y dificultad, y «Ponerlo hoy en mi plan» — *hecho 2026-11-03 (Plan → «Entreno al momento»); mismas sesiones y textos que el plan, con el tope de su carrera más larga + 10 %*
 
+## 🎁 Fase 11 · Wrapped del mes y del año (lo pidió David 2026-12-01) — *hecha 2026-12-01, pendiente de que David la compruebe* → [[Decisiones#Wrapped del mes y del año]]
+
+- [x] Motor (`src/lib/engine/wrapped.ts`) con pruebas: running, fuerza, récords y logros, tus datos y curiosidades, y la comparación con el periodo anterior — *hecho 2026-12-01, 12 pruebas*
+- [/] Historias a pantalla completa (`/resumen/AAAA-MM` y `/resumen/AAAA`): tocar para pasar, barras de progreso arriba, en los 5 idiomas — *hecho 2026-12-01: hasta 10 historias (portada, km, la más larga y la más rápida, récords y logros, fuerza, músculos, otros deportes, tus datos, tipo de atleta y resumen); avanzan solas cada 7 s (no con «reducir movimiento»), mantener pulsado para. Pendiente de que David las vea en el móvil*
+- [x] Imagen para compartir el resumen (1080×1920) — *`/api/resumen/<periodo>`; en el móvil, compartir del sistema; en el ordenador, se descarga*
+- [x] Aviso en Inicio (el mes, la primera semana del siguiente; el año, del 1 de diciembre al 15 de enero) y «Tus resúmenes» en Tú
+- [x] Casos de uso y capturas a 390 px — *persona «resumen» en `casos.mjs` (historias, imagen, periodos que no tocan, sin sesión) y `/resumen` en el navegador; capturas en es y fr*
+
 ## 🔚 Para el final (lo dejó David 2026-10-25)
 
 - [ ] **Datos de la carrera en la pantalla de bloqueo, como Strava** (lo pidió David 2026-10-23; aparcado con el resto de «Grabar con GPS» 2026-10-30) — *Android hecho 2026-10-24: «Corriendo · 12:55 / 2,41 km · ritmo medio 5:13 /km», probado en el emulador; falta un APK nuevo y probarlo corriendo con el Android de David* → [[Decisiones#Datos de la carrera en la notificación (Android)]]. Lo que se vio antes: al grabar con el GPS, ver tiempo, ritmo medio y km con el móvil bloqueado. **Android**: la notificación «Grabando carrera» del complemento no se puede cambiar una vez puesta; habría que poner otra notificación fija que se actualice cada pocos segundos (`@capacitor/local-notifications`, misma id) o tocar el código nativo del complemento. **iPhone**: lo de Strava son «Actividades en directo», que solo puede hacer una app nativa (App Store); desde la web no se puede

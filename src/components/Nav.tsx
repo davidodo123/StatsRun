@@ -22,6 +22,7 @@ const ITEMS: Item[] = [
   { href: "/amigos", label: "nav.amigos", icon: "M9 11a4 4 0 100-8 4 4 0 000 8zm-7 10a7 7 0 0114 0M16 3.1a4 4 0 010 7.8M22 21a7 7 0 00-4-6.3" },
   { href: "/carreras", label: "nav.carreras", icon: "M5 21V4m0 0h11l-2 4 2 4H5" },
   { href: "/herramientas", label: "nav.calcular", long: "nav.calculadoras", icon: "M5 3h14v18H5zM8 7h8M8 11h2m3 0h3M8 15h2m3 0h3M8 18h2m3 0h3" },
+  { href: "/resumen", label: "nav.resumenes", icon: "M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C10 4 6 4 6.5 6.5S12 7 12 7zm0 0c2-3 6-3 5.5-.5S12 7 12 7z" },
   { href: "/sueno", label: "nav.sueno", icon: "M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z" },
   { href: "/premium", label: "nav.premium", webOnly: true, icon: "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6l-5.4 2.9 1.2-6-4.5-4.2 6.1-.7L12 3z" },
   { href: "/perfil", label: "nav.perfil", icon: "M12 12a4 4 0 100-8 4 4 0 000 8zm-7 9a7 7 0 0114 0" },
@@ -34,7 +35,7 @@ const STRENGTH_ITEMS: Item[] = [
   { href: "/entrenador", label: "nav.entrenador", icon: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z" },
   { href: "/fuerza/entreno", label: "nav.entrenar", icon: "M12 5v14M5 12h14" },
   { href: "/fuerza/ejercicios", label: "nav.ejercicios", icon: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" },
-  ...ITEMS.filter((i) => ["/amigos", "/perfil", "/herramientas", "/sueno", "/registrar", "/ajustes", "/premium"].includes(i.href)),
+  ...ITEMS.filter((i) => ["/amigos", "/perfil", "/herramientas", "/resumen", "/sueno", "/registrar", "/ajustes", "/premium"].includes(i.href)),
 ];
 const itemsFor = (focus?: Focus) => (focus === "fuerza" ? STRENGTH_ITEMS : ITEMS);
 
@@ -51,7 +52,7 @@ function Icon({ d, className = "h-5 w-5" }: { d: string; className?: string }) {
 const MOBILE_BOTTOM = ["/", "/plan", "/registrar", "/fuerza", "/perfil"];
 const STRENGTH_BOTTOM = ["/", "/fuerza", "/fuerza/entreno", "/fuerza/ejercicios", "/perfil"];
 const CTA = ["/registrar", "/fuerza/entreno"]; // el botón lima de la barra de abajo
-const IN_TU = ["/perfil", "/estadisticas", "/carreras", "/sueno", "/herramientas", "/ajustes", "/premium", "/registrar", "/admin"];
+const IN_TU = ["/perfil", "/estadisticas", "/carreras", "/resumen", "/sueno", "/herramientas", "/ajustes", "/premium", "/registrar", "/admin"];
 const icon = (href: string) => ITEMS.find((i) => i.href === href)!.icon;
 
 function Logo({ compact }: { compact?: boolean }) {

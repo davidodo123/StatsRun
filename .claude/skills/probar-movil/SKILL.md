@@ -27,7 +27,7 @@ node scripts/movil/sesion.mjs preview-demo <scratchpad>/cookie.txt
 
 ## 3. Servidor
 ```bash
-npx next start -p 3005   # en segundo plano; espera ~7 s
+OPENROUTER_API_KEY= npx next start -p 3005   # en segundo plano; espera ~7 s. SIN la clave de la IA: si no, las pruebas gastan el cupo gratis del día de todos (pasó el 2026-12-01)
 ```
 Tras cambiar código, `npm run build` otra vez y reinicia el servidor (para pararlo en PowerShell: `Get-NetTCPConnection -LocalPort 3005 -State Listen | % { Stop-Process -Id $_.OwningProcess -Force -Confirm:$false }`).
 

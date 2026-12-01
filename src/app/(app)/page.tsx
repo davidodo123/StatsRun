@@ -15,6 +15,7 @@ import { dayMonth, weekdayDate, type Key } from "@/lib/i18n";
 import { TodayHero } from "@/components/TodayHero";
 import { loadDemo } from "@/app/actions";
 import { StrengthHome } from "@/components/StrengthHome";
+import { WrappedBanner } from "@/components/WrappedBanner";
 import { focusOf } from "@/lib/types";
 
 export default function Home() {
@@ -75,6 +76,8 @@ async function Dashboard() {
 
   return (
     <>
+      {/* el resumen del mes o del año, arriba del todo mientras toca */}
+      <WrappedBanner activities={db.activities} today={today} locale={locale} />
       {plan ? (
         <>
           <p className="mb-5 flex justify-between text-xs font-semibold tracking-widest text-muted uppercase">

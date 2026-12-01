@@ -1205,3 +1205,12 @@ Fuentes: screensdesign.com, posthog.com/pricing, revenuecat.com/pricing, revenue
 - **Entreno en curso**: se guardaba en el móvil con una sola clave para todos, así que en un móvil compartido la siguiente cuenta veía (y podía continuar) el entreno de la anterior. Ahora cada cuenta tiene su clave (`rio-entreno:<id>`). El de antes no se sabe de quién es y se borra (como mucho se pierde un entreno a medias el día que llegue la versión).
 - **Perfil lento con años de historial**: la etiqueta «Mejor ritmo del mes» recorría todas las carreras anteriores en cada carrera (n²). Ahora ventana de 30 días que avanza (mismas etiquetas, comprobado con 1.185 entrenos: de 288 ms a 10 ms). El calendario de Perfil llega a un año atrás (antes, todo el historial en la página: 455 KB con 4 años; ahora 209 KB); lo anterior está en «Actividades».
 
+## Wrapped del mes y del año
+*2026-12-01*
+
+- Idea de David: un resumen del mes y del año con running, fuerza, récords y sus datos.
+- **Formato**: historias a pantalla completa que se pasan tocando (como Spotify Wrapped). Alternativa descartada: una página con tarjetas.
+- **Cuándo**: el del mes, al acabar el mes (aviso en Inicio la primera semana del siguiente); el del año, del 1 de diciembre al 15 de enero (en diciembre, hasta hoy). Los anteriores se pueden volver a ver.
+- **Gratis** para todos: es lo que más se comparte y trae gente nueva. Alternativas: el anual en Premium, o todo Premium.
+- **Contenido**: running (km, horas, salidas, desnivel, la más larga, la más rápida, comparación con el periodo anterior), fuerza (entrenos, series, kilos, ejercicio favorito, músculos), récords y logros (mejores tiempos batidos, de fuerza, logros desbloqueados, VDOT) y datos (días activos, racha, día y hora favoritos, pasos, sueño, con quién y «tipo de atleta»).
+
