@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { WeekBars, type WeekBarDay } from "./WeekBars";
 import type { Locale } from "@/lib/i18n";
+import { Icon } from "./icons";
 
 /**
  * Inicio: lo grande de arriba es del día elegido en las barras de la semana (por defecto, hoy).
@@ -47,8 +48,9 @@ export function HeroWeek({
             {current === today ? (
               <span>{weekLabel}</span>
             ) : (
-              <button type="button" onClick={() => setSel(today)} className="-my-2 py-2 font-semibold tracking-wider text-accent uppercase">
-                ← {backLabel}
+              <button type="button" onClick={() => setSel(today)} className="-my-2 inline-flex items-center gap-1 py-2 font-semibold tracking-wider text-accent uppercase">
+                <Icon name="chevron" className="h-3.5 w-3.5 rotate-180" />
+                {backLabel}
               </button>
             )}
             <span>{weekTotal}</span>

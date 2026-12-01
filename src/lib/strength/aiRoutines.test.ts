@@ -1,7 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { equipmentFromText, exerciseListForAi, routinesFromAi } from "./aiRoutines";
+import { uniqueRoutineIds } from "./routineIds";
 
 describe("rutinas de la IA de fuerza", () => {
+  it("dos rutinas del mismo tipo y bloque no comparten id (al elegir una se escogía la otra)", () => {
+    const ex = [{ id: "Pullups", sets: 3, reps: "5" }, { id: "Pushups", sets: 3, reps: "10" }];
+    const out = routinesFromAi({ routines: [{ kind: "superior", block: "base", exercises: ex }, { kind: "superior", block: "base", exercises: ex }, { kind: "superior", block: "base", exercises: ex }] }, "2026-12-01T00:00:00Z", ["dominadas"]);
+    expect(out.routines.map((r) => r.id)).toEqual(["r_ia_superior_base", "r_ia_superior_base_2", "r_ia_superior_base_3"]);
+    // las ya guardadas repetidas se arreglan al leer, siempre igual
+    const db = { routines: [{ id: "a" }, { id: "a" }, { id: "a_2" }, { id: "a" }] } as never as Parameters<typeof uniqueRoutineIds>[0];
+    uniqueRoutineIds(db);
+    expect(db.routines!.map((r) => r.id)).toEqual(["a", "a_2", "a_2_2", "a_3"]);
+  });
+
   it("el catálogo para la IA no incluye halterofilia ni strongman", () => {
     const list = exerciseListForAi();
     expect(list).toContain("Goblet_Squat |");

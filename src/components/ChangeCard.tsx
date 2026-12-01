@@ -53,7 +53,7 @@ export function ChangeCard({ change, text, locale, link = true }: { change?: Pla
           )}
           {link && (
             <Link href="/plan/actual" className="inline-block pt-1 text-sm font-semibold text-accent">
-              {t("chg.verPlan")} →
+              {t("chg.verPlan")}
             </Link>
           )}
         </div>

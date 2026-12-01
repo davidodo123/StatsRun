@@ -168,7 +168,11 @@ export function routinesFromAi(input: AiStrengthReply | null | undefined, now: s
     const exercises = exercisesFromAi(r.exercises, byId, equipment);
     if (exercises.length < 2) continue;
     const name = typeof r.name === "string" && r.name.trim() ? r.name.trim().slice(0, 60) : `${kind[0].toUpperCase()}${kind.slice(1)} · ${block === "base" ? "Base" : "Fuerza"}`;
-    routines.push({ id: `r_ia_${kind}_${block}`, name, exercises, folder: "Entrenador IA", source: "ia", kind, phases: BLOCK_PHASES[block], createdAt: now, updatedAt: now });
+    // dos del mismo tipo y bloque no pueden compartir id (al elegir una se escogía la otra)
+    const base = `r_ia_${kind}_${block}`;
+    let id = base;
+    for (let n = 2; routines.some((x) => x.id === id); n++) id = `${base}_${n}`;
+    routines.push({ id, name, exercises, folder: "Entrenador IA", source: "ia", kind, phases: BLOCK_PHASES[block], createdAt: now, updatedAt: now });
   }
   return { equipment, summary: typeof reply.summary === "string" ? reply.summary.trim().slice(0, 800) : "", routines };
 }

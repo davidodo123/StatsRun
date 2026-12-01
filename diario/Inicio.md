@@ -12,7 +12,7 @@ App de entrenamiento para corredores: planes hacia una carrera, registro de entr
 
 > [!info] Fase actual: **Fase 9 · Publicar en Google Play** (2026-10-30)
 > Lo base para estar en Play: hecho lo de la app (borrar la cuenta, Premium oculto en Android, AAB 1.0, ficha y textos de los formularios en [[Google Play]]). Falta lo de David en Play Console: cuenta para revisores, vídeo del GPS, formularios y la prueba cerrada de 14 días. Ver [[Roadmap]].
-> 2026-11-17: arreglos (entreno en curso por cuenta, arranque sin pantalla en blanco, Perfil rápido con años de historial) y cuatro casos de uso nuevos: ver [[2026-11-17]]. 2026-11-27: Next.js 16.4.6 (seguridad), cuatro casos más e Inicio y Plan ya no se salen por el lado: ver [[2026-11-27]]. 2026-12-01: **Fase 11 · Wrapped** del mes y del año (historias), hecha y pendiente de que David la compruebe: ver [[2026-12-01]].
+> 2026-11-17: arreglos (entreno en curso por cuenta, arranque sin pantalla en blanco, Perfil rápido con años de historial) y cuatro casos de uso nuevos: ver [[2026-11-17]]. 2026-11-27: Next.js 16.4.6 (seguridad), cuatro casos más e Inicio y Plan ya no se salen por el lado: ver [[2026-11-27]]. 2026-12-01: **Fase 11 · Wrapped** del mes y del año (historias), hecha y pendiente de que David la compruebe: ver [[2026-12-01]]. Ese mismo día, **Fase 12 · Arreglos** (rutinas, tick del entreno, Wrapped más gráfico, sin flechas y la lentitud medida).
 
 ## Notas
 

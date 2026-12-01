@@ -388,7 +388,7 @@ export function WorkoutLogger({
                     setRow({ done: true, kg: s.kg || (kgHint?.toString() ?? ""), reps: s.reps || (repsHint?.toString() ?? "") });
                   };
                   return (
-                    <tr key={j} className={s.done ? "bg-good/15" : j % 2 ? "bg-surface-2" : ""}>
+                    <tr key={j} className={s.done ? "bg-accent/15" : j % 2 ? "bg-surface-2" : ""}>
                       <td className="py-1">
                         <SetBadge locale={locale} type={s.type} n={n} onClick={() => setRow({ type: SET_TYPES[(SET_TYPES.indexOf(s.type) + 1) % SET_TYPES.length] })} />
                       </td>
@@ -405,21 +405,7 @@ export function WorkoutLogger({
                         <input className="input px-1 py-1.5 text-center" inputMode="numeric" placeholder={repsHint?.toString() ?? "–"} value={s.reps} onChange={(ev) => setRow({ reps: ev.target.value })} aria-label={t("wl.repsSerie", { n: j + 1 })} />
                       </td>
                       <td className="py-1 text-center">
-                        {/* el toque no quita el foco del campo: si el teclado se cerraba antes del clic, la página
-                            bajaba y el toque caía en el ✓ de la serie de arriba (y la desmarcaba) */}
-                        <button
-                          type="button"
-                          onPointerDown={(ev) => ev.preventDefault()}
-                          onClick={() => {
-                            check();
-                            (document.activeElement as HTMLElement | null)?.blur();
-                          }}
-                          className={`h-10 w-10 touch-manipulation rounded-lg text-base font-bold ${s.done ? "bg-good text-white" : "bg-surface-2 text-muted"}`}
-                          aria-pressed={s.done}
-                          aria-label={t("wl.serieHecha", { n: j + 1 })}
-                        >
-                          ✓
-                        </button>
+                        <SetCheck done={s.done} onToggle={check} label={t("wl.serieHecha", { n: j + 1 })} />
                       </td>
                     </tr>
                   );
@@ -513,6 +499,49 @@ export function WorkoutLogger({
         </div>
       )}
     </div>
+  );
+}
+
+// común a todos los ✓: el clic que sigue a un toque puede caer en otro
+let lastTouchCheck = 0;
+/**
+ * ✓ de una serie. Con el dedo cuenta donde se empezó a tocar (el navegador captura el toque en ese botón):
+ * si al cerrarse el teclado la página se movía, el clic caía en el ✓ de otra serie o en ninguno.
+ * Si el dedo se desplaza (scroll), no marca.
+ */
+function SetCheck({ done, onToggle, label }: { done: boolean; onToggle: () => void; label: string }) {
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const fire = () => {
+    onToggle();
+    (document.activeElement as HTMLElement | null)?.blur();
+  };
+  return (
+    <button
+      type="button"
+      // el toque no quita el foco del campo hasta haber marcado
+      onPointerDown={(ev) => {
+        ev.preventDefault();
+        touch.current = ev.pointerType === "mouse" ? null : { x: ev.clientX, y: ev.clientY };
+      }}
+      onPointerCancel={() => (touch.current = null)}
+      onPointerUp={(ev) => {
+        const start = touch.current;
+        touch.current = null;
+        if (!start || Math.hypot(ev.clientX - start.x, ev.clientY - start.y) > 12) return;
+        lastTouchCheck = Date.now();
+        fire();
+      }}
+      onClick={() => {
+        // el clic que sigue al toque ya se ha contado (y puede caer en otro ✓ si la página se movió)
+        if (Date.now() - lastTouchCheck < 800) return;
+        fire();
+      }}
+      className={`h-10 w-10 touch-manipulation rounded-lg text-base font-bold transition-colors select-none ${done ? "bg-accent text-accent-ink" : "bg-surface-2 text-muted"}`}
+      aria-pressed={done}
+      aria-label={label}
+    >
+      ✓
+    </button>
   );
 }
 

@@ -8,6 +8,7 @@ import path from "node:path";
 import type { Db } from "./types";
 import { updateTag } from "next/cache";
 import { VIEW_TAG, requireUserId, requireViewerId, viewCache } from "./session";
+import { uniqueRoutineIds } from "./strength/routineIds";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 
@@ -144,6 +145,7 @@ function parseDb(raw: string | undefined): Db {
   if (!raw) return { activities: [] };
   const db = JSON.parse(raw) as Db;
   db.activities ??= [];
+  uniqueRoutineIds(db);
   // los planes antiguos llevaban emojis en los títulos (🏁, 🏃)
   for (const s of db.plan?.weeks.flatMap((w) => w.sessions) ?? []) s.title = s.title.replace(EMOJI, "").trim();
   return db;
@@ -172,6 +174,7 @@ export async function updateDb(fn: (db: Db) => void | Promise<void>, uid?: strin
   const id = uid ?? (await requireUserId());
   return kvUpdate<Db>(userDbKey(id), () => ({ activities: [] }), async (db) => {
     db.activities ??= [];
+    uniqueRoutineIds(db);
     await fn(db);
   });
 }

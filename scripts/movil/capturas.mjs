@@ -3,7 +3,7 @@
 //   node scripts/movil/capturas.mjs <carpeta> <cookie.txt> "ruta|archivo.png[|js]" …
 //
 // Variables (opcionales): IDIOMA=es|en|ca|pt|fr · TAM=390x844x2 (ancho × alto × escala; para Google Play, 360x640x3)
-// · PAGINA=1 (página entera en vez de lo que se ve) · BASE=http://localhost:3005
+// · PAGINA=1 (página entera en vez de lo que se ve) · QUIETO=1 (reducir movimiento) · BASE=http://localhost:3005
 // El js de cada captura se ejecuta antes de sacarla (p. ej. window.scrollTo(0,400)); si contiene «esperar», espera 7 s más.
 // En Git Bash, antes: export MSYS_NO_PATHCONV=1 (si no, convierte «/» en una ruta de Windows).
 import { spawn } from "node:child_process";
@@ -46,6 +46,8 @@ await send("Network.enable");
 await send("Network.setCookie", { name: "sr_session", value: readFileSync(cookieFile, "utf8").trim(), domain: host, path: "/" });
 await send("Network.setCookie", { name: "rio_lang", value: process.env.IDIOMA ?? "es", domain: host, path: "/" });
 await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: scale, mobile: true });
+// QUIETO=1: «reducir movimiento» (las historias del resumen no pasan solas)
+if (process.env.QUIETO === "1") await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
 await send("Page.enable");
 // sin avisos encima: instalar la app, métricas y notificaciones
 await send("Page.addScriptToEvaluateOnNewDocument", {

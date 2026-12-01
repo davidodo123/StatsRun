@@ -43,6 +43,8 @@ export const ICON_PATHS = {
   folder: "M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z",
   edit: "M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16v4zM13.5 6.5l4 4",
   camera: "M4 8h3l2-3h6l2 3h3v11H4V8zM12 16.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z",
+  car: `M3 16v-3l2-5h14l2 5v3H3zM3 13h18${c(7, 17, 1.8)}${c(17, 17, 1.8)}`,
+  moon: "M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z",
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;

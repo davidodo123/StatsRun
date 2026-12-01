@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
+import { Icon } from "./icons";
 
 // Páginas de la app por las que se ha pasado en esta pestaña (para saber si «Volver» puede ir atrás sin salir de la app).
 const KEY = "rio-nav";
@@ -31,18 +32,18 @@ export function NavHistory() {
 }
 
 /**
- * «← Volver»: a la página de la app de la que se viene (la rutina, el entreno, el perfil…).
+ * «‹ Volver»: a la página de la app de la que se viene (la rutina, el entreno, el perfil…).
  * Si se ha entrado directamente (enlace o app recién abierta), a `href`.
  */
 export function BackLink({
   href,
   className = "mb-4 inline-block py-1 text-sm text-ink-2 hover:text-ink",
-  label = "← Volver",
+  label = "Volver",
   children = label,
 }: {
   href: string;
   className?: string;
-  label?: string; // «← Volver» en el idioma de la página (t("comun.volver"))
+  label?: string; // «Volver» en el idioma de la página (t("comun.volver")); va con un chevron delante
   children?: ReactNode;
 }) {
   const router = useRouter();
@@ -56,7 +57,14 @@ export function BackLink({
         router.back();
       }}
     >
-      {children}
+      {typeof children === "string" ? (
+        <span className="inline-flex items-center gap-1">
+          <Icon name="chevron" className="h-4 w-4 rotate-180" />
+          {children}
+        </span>
+      ) : (
+        children
+      )}
     </Link>
   );
 }

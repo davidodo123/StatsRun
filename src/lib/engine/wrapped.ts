@@ -104,6 +104,8 @@ export interface Wrapped {
     prevKm: number;
     /** Solo en el del año: km de cada mes (enero = 0). */
     byMonth?: number[];
+    /** Solo en el del mes: km de cada día (el día 1 = 0). */
+    byDay?: number[];
   };
   strength?: {
     count: number;
@@ -127,7 +129,15 @@ export interface Wrapped {
   sleepAvg?: number;
   partner?: { id: string; count: number };
   type?: AthleteType;
+  /** Para el calendario: qué se hizo cada día con actividad. */
+  days: Record<string, DayKind>;
+  /** Actividades por día de la semana (lunes = 0). */
+  byWeekday: number[];
+  /** Actividades por hora de empiece (0-23). */
+  byHour: number[];
 }
+
+export type DayKind = "run" | "strength" | "both" | "other";
 
 const sum = (xs: number[]) => xs.reduce((s, x) => s + x, 0);
 
@@ -230,6 +240,10 @@ export function buildWrapped(input: WrappedInput, period: WrappedPeriod, today: 
         longest: { id: longest.id, name: longest.name, date: longest.date, km: Math.round(longest.distanceM / 100) / 10 },
         fastest: fastest && { id: fastest.id, name: fastest.name, date: fastest.date, km: Math.round(fastest.distanceM / 100) / 10, paceSec: Math.round(fastest.movingSec / (fastest.distanceM / 1000)) },
         prevKm: Math.round((sum(runs(prevActs).map((a) => a.distanceM)) / 1000) * 10) / 10,
+        byDay:
+          period.kind === "month"
+            ? Array.from({ length: Number(bounds.to.slice(8, 10)) }, (_, d) => Math.round(sum(rs.filter((a) => Number(a.date.slice(8, 10)) === d + 1).map((a) => a.distanceM)) / 100) / 10)
+            : undefined,
         byMonth: period.kind === "year" ? Array.from({ length: 12 }, (_, m) => Math.round(sum(rs.filter((a) => Number(a.date.slice(5, 7)) === m + 1).map((a) => a.distanceM)) / 100) / 10) : undefined,
       }
     : undefined;
@@ -292,6 +306,17 @@ export function buildWrapped(input: WrappedInput, period: WrappedPeriod, today: 
   const v0 = rs.length ? vdotAt(addDays(from, -1)) : 0;
   const v1 = rs.length ? vdotAt(to) : 0;
 
+  const days: Record<string, DayKind> = {};
+  for (const a of acts) {
+    const k: DayKind = a.sport === "run" ? "run" : a.sport === "strength" ? "strength" : "other";
+    const cur = days[a.date];
+    days[a.date] = !cur || cur === k || k === "other" ? (cur ?? k) : cur === "other" ? k : "both";
+  }
+  const byWeekday = Array.from({ length: 7 }, () => 0);
+  for (const a of acts) byWeekday[(new Date(`${a.date}T12:00:00Z`).getUTCDay() + 6) % 7]++;
+  const byHour = Array.from({ length: 24 }, () => 0);
+  for (const h of hours) if (h >= 0 && h < 24) byHour[h]++;
+
   const w: Omit<Wrapped, "type"> = {
     key: periodKey(period),
     period,
@@ -320,6 +345,9 @@ export function buildWrapped(input: WrappedInput, period: WrappedPeriod, today: 
       : undefined,
     sleepAvg: sleepDays.length >= 3 ? Math.round((sum(sleepDays.map((d) => d.sleepHours!)) / sleepDays.length) * 10) / 10 : undefined,
     partner: partners && partnerCount >= 2 ? { id: partners, count: partnerCount } : undefined,
+    days,
+    byWeekday,
+    byHour,
   };
   const early = rs.filter((a) => Number(a.startLocal.slice(11, 13)) < 8).length;
   return { ...w, type: athleteType(w, periodDays, early) };

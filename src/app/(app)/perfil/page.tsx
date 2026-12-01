@@ -520,7 +520,8 @@ function Actividades({ db, sport, page, locale }: { db: Db; sport: string; page:
       {pages > 1 && (
         <div className="mt-3 flex items-center justify-between text-sm">
           {current > 1 ? (
-            <Link href={href(sport, current - 1)} className="font-semibold text-accent">
+            <Link href={href(sport, current - 1)} className="inline-flex items-center gap-1 font-semibold text-accent">
+              <Icon name="chevron" className="h-4 w-4 rotate-180" />
               {t("pt.recientes")}
             </Link>
           ) : (
@@ -728,7 +729,7 @@ async function Salud({ db, locale }: { db: Db; locale: Locale }) {
           <details className="rounded-xl border border-line p-3">
             <summary className="cursor-pointer font-semibold">¿Prefieres crearlo a mano?</summary>
             <p className="my-3 text-ink-2">
-              Abre la <strong className="text-ink">app Atajos</strong> → pestaña Atajos → <em>+</em>. Cada acción se añade desde la barra <em>Buscar acciones</em> de abajo y
+              Abre la <strong className="text-ink">app Atajos</strong> › pestaña Atajos › <em>+</em>. Cada acción se añade desde la barra <em>Buscar acciones</em> de abajo y
               se coloca al final: el orden importa.
             </p>
             <ol className="space-y-5">
@@ -738,9 +739,9 @@ async function Salud({ db, locale }: { db: Db; locale: Locale }) {
                 Así cada envío lleva la semana entera: si un día el atajo no se ejecuta, el siguiente lo recupera.
               </ShortcutStep>
               <ShortcutStep t={t} n={2} title="Sus fechas y sus valores">
-                Añade <strong className="text-ink">Obtener detalles de muestras de salud</strong> → <em>Fecha de inicio</em> y luego <strong className="text-ink">Definir variable</strong>{" "}
+                Añade <strong className="text-ink">Obtener detalles de muestras de salud</strong> › <em>Fecha de inicio</em> y luego <strong className="text-ink">Definir variable</strong>{" "}
                 <code>FechasPasos</code>. Otra vez <strong className="text-ink">Obtener detalles de muestras de salud</strong> (de las mismas muestras: toca el valor y elige el
-                resultado del paso 1) → <em>Valor</em> y <strong className="text-ink">Definir variable</strong> <code>Pasos</code>.
+                resultado del paso 1) › <em>Valor</em> y <strong className="text-ink">Definir variable</strong> <code>Pasos</code>.
               </ShortcutStep>
               <ShortcutStep t={t} n={3} title="Lo mismo con las calorías">
                 Repite los pasos 1 y 2 con el tipo <em>Energía en actividad</em> (unidad <em>kcal</em>) y las variables <code>FechasKcal</code> y <code>Activas</code>.
@@ -757,7 +758,7 @@ async function Salud({ db, locale }: { db: Db; locale: Locale }) {
                     Método: <em>POST</em>.
                   </li>
                   <li>
-                    Cabeceras → Añadir nueva cabecera: <code>Authorization</code> y como valor tu clave (<code>rio_…</code>).
+                    Cabeceras › Añadir nueva cabecera: <code>Authorization</code> y como valor tu clave (<code>rio_…</code>).
                   </li>
                   <li>
                     Cuerpo de la solicitud: <em>JSON</em>, cuatro campos de tipo <strong className="text-ink">Texto</strong>, con la clave escrita exactamente así:{" "}
@@ -770,7 +771,7 @@ async function Salud({ db, locale }: { db: Db; locale: Locale }) {
               <ShortcutStep t={t} n={6} img="6-resultado" w={600} h={393} title="Pruébalo">
                 Añade <strong className="text-ink">Mostrar resultado</strong> y pulsa <Icon name="play" className="h-3 w-3 align-[-1px]" />. La primera vez pide permiso para leer Salud: <em>Permitir</em>. Tiene que salir{" "}
                 <code>&quot;ok&quot; : true</code> y «7 días guardados (del … al …)». Si da un error con una fecha o con las listas, mándame la captura. Si salen 0 pasos de
-                día, revisa Ajustes → Salud → Acceso a datos → Atajos.
+                día, revisa Ajustes › Salud › Acceso a datos › Atajos.
               </ShortcutStep>
             </ol>
           </details>
@@ -781,16 +782,16 @@ async function Salud({ db, locale }: { db: Db; locale: Locale }) {
               «Obtener contenido de URL», igual que las de pasos.
             </p>
             <ol className="space-y-4">
-              <ShortcutStep t={t} n={6} title="VFC → «VFC»">
+              <ShortcutStep t={t} n={6} title="VFC › «VFC»">
                 <strong className="text-ink">Buscar muestras de salud</strong>, tipo <em>Variabilidad de la frecuencia cardiaca</em>, filtro <em>Fecha de inicio · es hoy</em>.
                 Luego <strong className="text-ink">Calcular estadísticas</strong> con <em>Media</em> y <strong className="text-ink">Definir variable</strong> <code>VFC</code>.
               </ShortcutStep>
-              <ShortcutStep t={t} n={7} title="Pulso en reposo → «PulsoReposo»">
+              <ShortcutStep t={t} n={7} title="Pulso en reposo › «PulsoReposo»">
                 Igual, con el tipo <em>Frecuencia cardiaca en reposo</em>, <em>Media</em> y la variable <code>PulsoReposo</code>.
               </ShortcutStep>
-              <ShortcutStep t={t} n={8} title="Sueño → «Sueno»">
+              <ShortcutStep t={t} n={8} title="Sueño › «Sueno»">
                 <strong className="text-ink">Buscar muestras de salud</strong>, tipo <em>Análisis del sueño</em>, filtro <em>Fecha de inicio · está en los últimos 1 días</em> y{" "}
-                <em>Valor · no es · En la cama</em> (si no aparece ese filtro, déjalo sin él). Luego <strong className="text-ink">Obtener detalles de muestras de salud</strong> →{" "}
+                <em>Valor · no es · En la cama</em> (si no aparece ese filtro, déjalo sin él). Luego <strong className="text-ink">Obtener detalles de muestras de salud</strong> ›{" "}
                 <em>Duración</em>, <strong className="text-ink">Calcular estadísticas</strong> con <em>Suma</em> y la variable <code>Sueno</code>. Vale en horas, minutos o
                 segundos: la app lo entiende.
               </ShortcutStep>

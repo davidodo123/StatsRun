@@ -773,7 +773,7 @@ function longRun(date: string, km: number, c: SessionCtx): PlannedSession {
       km,
       ((km - fastKm) * avg(p.easy) + fastKm * racePaceFlat) / 60,
       p.easy,
-      "Z2→Z3",
+      "Z2-Z3",
     );
   }
   const progressive = phase === "construccion" && phaseIdx % 2 === 1 && !recovery && km >= 10;
@@ -787,7 +787,7 @@ function longRun(date: string, km: number, c: SessionCtx): PlannedSession {
       km,
       ((km - 3) * avg(p.easy) + 3 * p.marathon.fast) / 60,
       p.easy,
-      "Z2→Z3",
+      "Z2-Z3",
     );
   return mk(
     date,
@@ -903,7 +903,7 @@ function quality2(date: string, km: number, c: SessionCtx): PlannedSession {
       km,
       ((km - mKm) * avg(p.easy) + mKm * avg(p.marathon)) / 60,
       p.easy,
-      "Z2→Z3",
+      "Z2-Z3",
     );
   }
 
@@ -964,7 +964,7 @@ export function instantWorkouts(acts: Activity[], profile: Profile | undefined, 
     const k = km(x);
     const mKm = Math.min(5, Math.max(1, round1(k * 0.3)));
     return {
-      session: mk(today, "easy", `Rodaje progresivo ${k} km`, "Empieza suave y termina a ritmo maratón: enseña a acabar fuerte sin fatiga.", [`${round1(k - mKm)} km a ritmo E (${fmtPaceRange(p.easy)})`, `${mKm} km a ritmo M (${fmtPaceRange(p.marathon)})`], k, ((k - mKm) * avg(p.easy) + mKm * avg(p.marathon)) / 60, p.easy, "Z2→Z3"),
+      session: mk(today, "easy", `Rodaje progresivo ${k} km`, "Empieza suave y termina a ritmo maratón: enseña a acabar fuerte sin fatiga.", [`${round1(k - mKm)} km a ritmo E (${fmtPaceRange(p.easy)})`, `${mKm} km a ritmo M (${fmtPaceRange(p.marathon)})`], k, ((k - mKm) * avg(p.easy) + mKm * avg(p.marathon)) / 60, p.easy, "Z2-Z3"),
       level: "moderada",
     };
   };

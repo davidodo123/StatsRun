@@ -61,7 +61,7 @@ async function Content() {
               <span className="min-w-0">
                 <strong className="block truncate">{planTitle(p.plan)}</strong>
                 <span className="text-xs text-muted">
-                  {dayMonth(p.plan.weeks[0]?.start ?? p.plan.createdAt.slice(0, 10), locale)} → {dayMonth(p.plan.goal.date, locale)} · {t("plan.semanas", { n: p.plan.weeks.length })}
+                  {dayMonth(p.plan.weeks[0]?.start ?? p.plan.createdAt.slice(0, 10), locale)} – {dayMonth(p.plan.goal.date, locale)} · {t("plan.semanas", { n: p.plan.weeks.length })}
                 </span>
               </span>
               <span className="shrink-0 text-right text-sm font-semibold">
@@ -126,7 +126,7 @@ function ActivePlan({ plan, db, today, t, locale }: { plan: Plan; db: Awaited<Re
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Mini label={t("plan.cumplimiento")} value={c.compliance !== undefined ? `${Math.round(c.compliance * 100)} %` : "–"} sub={c.past ? t("plan.nSesiones", { n: c.past }) : t("plan.sinSesionesAun")} />
         <Mini label={t("plan.tiempoPrevisto")} value={race ? fmtDuration(race.durationMin * 60) : "–"} sub={t("plan.enCarrera")} />
-        <Mini label="VDOT" value={`${plan.startVdot.toFixed(1)} → ${plan.targetVdot.toFixed(1)}`} sub={t("plan.alEmpezar")} />
+        <Mini label="VDOT" value={`${plan.startVdot.toFixed(1)} – ${plan.targetVdot.toFixed(1)}`} sub={t("plan.alEmpezar")} />
         <Mini label={t("plan.kmPlan")} value={`${totalKm} km`} sub={t("plan.semanas", { n: total })} />
       </div>
     </Link>

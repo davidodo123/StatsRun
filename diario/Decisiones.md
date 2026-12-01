@@ -1234,3 +1234,10 @@ Fuentes: screensdesign.com, posthog.com/pricing, revenuecat.com/pricing, revenue
   - Alternativa descartada: pasar el diccionario por un contexto de React y cambiar los 58 componentes (más cambios y el mismo resultado).
   - Resultado: de 459 KB (antes de PostHog) a 234 KB al abrir la app en español; 262 KB en los otros idiomas.
 
+## Arreglos de la Fase 12
+*2026-12-01*
+- **Rutinas que no se podían elegir**: el id de las de la IA era «r_ia_<tipo>_<bloque>»; dos iguales compartían id. Se numeran al crearlas y las repetidas ya guardadas se renombran al leer y al guardar, siempre igual (`uniqueRoutineIds`), para no tener que tocar los datos a mano.
+- **Tick del entreno**: se marca al soltar el dedo en el mismo ✓ donde se empezó (el navegador captura el toque ahí), y el clic que llega después se ignora en todos los ✓ durante 0,8 s. Alternativa descartada: marcar al tocar (pointerdown), porque al desplazar empezando en un ✓ lo marcaba.
+- **Wrapped**: más gráfico que texto; el muñeco solo marca el podio (los demás músculos en gris) para que se vea de un vistazo. El tamaño de los títulos se calcula con la palabra más larga para que no se partan.
+- **Flechas**: «›» para rutas de ajustes y un chevron dibujado para volver; sin flecha en botones.
+- **Lentitud**: medido que el código no es el cuello de botella (0,1-0,4 s por pantalla en local con móvil lento); lo es el servidor en EE. UU. y sus arranques en frío (1,4 s). Opciones para David: base de Upstash gratis en Europa creada desde la web de Upstash (no desde Vercel, que solo daba planes de pago) + funciones en `fra1`; o una llamada cada pocos minutos para que la función no se enfríe.

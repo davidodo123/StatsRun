@@ -125,7 +125,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/plan/actual
           value={race ? fmtDuration(race.durationMin * 60) : "–"}
           sub={plan.goal.targetTimeSec ? t("plan.objetivoMayus", { tiempo: fmtDuration(plan.goal.targetTimeSec) }) : t("plan.objetivoTerminar")}
         />
-        <Stat label="VDOT" value={`${plan.startVdot.toFixed(1)} → ${plan.targetVdot.toFixed(1)}`} sub={stats ? t("plan.hoyVdot", { vdot: stats.vdot.vdot.toFixed(1) }) : undefined} />
+        <Stat label="VDOT" value={`${plan.startVdot.toFixed(1)} – ${plan.targetVdot.toFixed(1)}`} sub={stats ? t("plan.hoyVdot", { vdot: stats.vdot.vdot.toFixed(1) }) : undefined} />
         <Stat label={t("plan.kmTotales")} value={Math.round(totalKm)} unit="km" />
         <Stat
           label={t("plan.cumplimiento")}

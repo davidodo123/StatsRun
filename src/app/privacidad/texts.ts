@@ -73,7 +73,7 @@ const es: PrivacyTexts = {
     writing: " escribiendo a ",
     after: ". Si crees que no los tratamos bien, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).",
   },
-  back: "← Volver a la app",
+  back: "Volver a la app",
 };
 
 const en: PrivacyTexts = {
@@ -129,7 +129,7 @@ const en: PrivacyTexts = {
     writing: " by writing to ",
     after: ". If you believe we're not handling it properly, you can complain to the Spanish Data Protection Agency (aepd.es).",
   },
-  back: "← Back to the app",
+  back: "Back to the app",
 };
 
 const ca: PrivacyTexts = {
@@ -185,7 +185,7 @@ const ca: PrivacyTexts = {
     writing: " escrivint a ",
     after: ". Si creus que no les tractem bé, pots reclamar davant l'Agència Espanyola de Protecció de Dades (aepd.es).",
   },
-  back: "← Tornar a l'app",
+  back: "Tornar a l'app",
 };
 
 const pt: PrivacyTexts = {
@@ -241,7 +241,7 @@ const pt: PrivacyTexts = {
     writing: " escrevendo para ",
     after: ". Se achares que não os tratamos bem, podes apresentar reclamação à Agência Espanhola de Proteção de Dados (aepd.es).",
   },
-  back: "← Voltar à app",
+  back: "Voltar à app",
 };
 
 const fr: PrivacyTexts = {
@@ -297,7 +297,7 @@ const fr: PrivacyTexts = {
     writing: " en écrivant à ",
     after: ". Si tu estimes que nous ne les traitons pas correctement, tu peux porter réclamation auprès de l'Agence espagnole de protection des données (aepd.es).",
   },
-  back: "← Retour à l'appli",
+  back: "Retour à l'appli",
 };
 
 export const PRIVACY: Record<Locale, PrivacyTexts> = { es, en, ca, pt, fr };

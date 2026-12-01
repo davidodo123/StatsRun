@@ -22,7 +22,7 @@ export function WrappedBanner({ activities, today, locale }: { activities: Activ
         <span className="block font-display text-2xl leading-tight uppercase">{title}</span>
         <span className="block text-sm text-black/70">{t("wr.banner.sub")}</span>
       </span>
-      <span className="shrink-0 text-sm font-bold uppercase">{t("wr.banner.ver")} →</span>
+      <span className="shrink-0 text-sm font-bold uppercase">{t("wr.banner.ver")}</span>
     </Link>
   );
 }
