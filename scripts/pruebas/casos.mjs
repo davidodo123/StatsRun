@@ -434,6 +434,46 @@ async function salud() {
   check(who, "revocada", st === 401, String(st));
 }
 
+// ---------- 8 bis. El plan en la app Calendario (enlace suscrito) ----------
+async function calendario() {
+  const who = `prueba-caso-calendario-${R}`, L = "es";
+  addUser(who, "Vera Calendario");
+  await act(who, L, "perfil", "src/app/actions.ts#saveProfile", [{}, profileForm({ name: "Vera Calendario", strengthPerWeek: 2 })]);
+  await act(who, L, "carrera", "src/app/actions.ts#saveGoal", [{}, form({ name: "10K, con coma", date: day(70), distanceKm: "10", targetTime: "" })]);
+  const crear = async () => {
+    const a = ACTIONS["src/app/actions.ts#newCalendarLink"];
+    steps++;
+    const r = await fetch(BASE + a.path, { method: "POST", headers: { "Next-Action": a.id, Accept: "text/x-component", Origin: BASE, cookie: cookieFor(who), "Content-Type": "text/plain;charset=UTF-8" }, body: "[]" });
+    return (await r.text()).match(/cal_[A-Za-z0-9_-]{32}/)?.[0];
+  };
+  // sin cookie de sesión, como lo pide el calendario del móvil
+  const leer = async (clave) => {
+    steps++;
+    const r = await fetch(`${BASE}/api/calendario/${clave}.ics`, { redirect: "manual" });
+    return { status: r.status, type: r.headers.get("content-type") ?? "", ics: (await r.text()).replace(/\r\n /g, "") };
+  };
+  const clave = await crear();
+  check(who, "enlace", Boolean(clave), "");
+  if (!clave) return;
+  let c = await leer(clave);
+  const sesiones = readDb(who).plan.weeks.flatMap((w) => w.sessions);
+  check(who, "se-lee", c.status === 200 && c.type.startsWith("text/calendar"), `${c.status} ${c.type}`);
+  check(who, "todas-las-sesiones", c.ics.split("BEGIN:VEVENT").length - 1 === sesiones.length, `${c.ics.split("BEGIN:VEVENT").length - 1} de ${sesiones.length}`);
+  check(who, "clave-guardada-en-claro", !JSON.stringify(readDb(who)).includes(clave), "");
+  // «No puedo ese día»: el calendario ya no la tiene ese día
+  const libre = sesiones.find((s) => s.date > today && s.type !== "race")?.date;
+  await act(who, L, "bloquear", "src/app/actions.ts#markUnavailable", [{}, form({ from: libre, to: libre })]);
+  c = await leer(clave);
+  check(who, "sigue-al-plan", !c.ics.includes(`DTSTART;VALUE=DATE:${libre.replaceAll("-", "")}`), libre);
+  await page(who, L, "/perfil", { expect: ["En el calendario del móvil"] });
+  // un enlace nuevo anula el anterior
+  const otra = await crear();
+  check(who, "enlace-viejo", (await leer(clave)).status === 404 && (await leer(otra)).status === 200, "");
+  await act(who, L, "anular", "src/app/actions.ts#revokeCalendarLink", []);
+  check(who, "anulado", (await leer(otra)).status === 404, "");
+  check(who, "clave-falsa", (await leer("cal_falsa")).status === 404, "");
+}
+
 // ---------- 9. Fuerza por grupos, lugares, ejercicio propio y EMOM ----------
 async function grupos() {
   const who = `prueba-caso-grupos-${R}`, L = "es";
@@ -1125,7 +1165,7 @@ function limpiar() {
   writeFileSync(USERS, JSON.stringify(doc));
 }
 
-const PERSONAS = { novata, lesionado, fuerza, temporada, ingles: () => otroIdioma("en"), frances: () => otroIdioma("fr"), catalan: () => otroIdioma("ca"), portugues: () => otroIdioma("pt"), amigos, importadora, salud, grupos, errores, cambia, memoria, seVa, rutinasChat, codigo, curioso, veterana, vacaciones, recien, compartido, correo, android, limites, terminado, resumen, sinIA, rutinas, comparte, hecho, fichas };
+const PERSONAS = { novata, lesionado, fuerza, temporada, ingles: () => otroIdioma("en"), frances: () => otroIdioma("fr"), catalan: () => otroIdioma("ca"), portugues: () => otroIdioma("pt"), amigos, importadora, salud, calendario, grupos, errores, cambia, memoria, seVa, rutinasChat, codigo, curioso, veterana, vacaciones, recien, compartido, correo, android, limites, terminado, resumen, sinIA, rutinas, comparte, hecho, fichas };
 const tiemposDe = () =>
   Object.fromEntries(
     Object.entries(timings)

@@ -373,6 +373,13 @@ Entrenos:
 - [/] **Quitar los diseños con flechas «→»** (no quedan estéticos) — *hecho 2026-12-01: fuera de botones («Verlo», «Ver el plan»), rangos («de 52 a 58 km», fechas y VDOT con «–») y rutas de ajustes (con «›»); «← Volver» pasa a un chevron dibujado*
 - [/] **Tick de las series en el entreno**: en el verde de la app; a veces no responde o, si está debajo de otro, marca ese — *hecho 2026-12-01: en lima; cuenta el ✓ donde empezó el toque (si al cerrarse el teclado la página se mueve, ya no marca el de al lado) y no marca si el dedo se desplaza*
 
+## 📅 Fase 13 · El plan en el calendario del móvil (lo pidió David 2026-12-15) — *hecha en la rama `calendario-suscrito`, pendiente de que David la revise y se suba* → [[Decisiones#El plan como calendario suscrito]]
+
+- [/] **Enlace privado para suscribirse** en «Tú», debajo del calendario: crear, «Añadir al Calendario» (iPhone), copiar, cambiar y anular, en los 5 idiomas — *hecho 2026-12-15*
+- [/] **Calendario `/api/calendario/<clave>.ics`**: un evento de día entero por sesión, con distancia, tiempo, ritmo y pasos dentro; sigue al plan cuando cambia — *hecho 2026-12-15, 8 pruebas y persona «calendario» en `casos.mjs`*
+- [ ] David: suscribirse desde el iPhone, mover una sesión y comprobar que el calendario la mueve
+- [ ] Probarlo en Android con Google Calendar (se añade desde el ordenador)
+
 ## 🔚 Para el final (lo dejó David 2026-10-25)
 
 - [ ] **Datos de la carrera en la pantalla de bloqueo, como Strava** (lo pidió David 2026-10-23; aparcado con el resto de «Grabar con GPS» 2026-10-30) — *Android hecho 2026-10-24: «Corriendo · 12:55 / 2,41 km · ritmo medio 5:13 /km», probado en el emulador; falta un APK nuevo y probarlo corriendo con el Android de David* → [[Decisiones#Datos de la carrera en la notificación (Android)]]. Lo que se vio antes: al grabar con el GPS, ver tiempo, ritmo medio y km con el móvil bloqueado. **Android**: la notificación «Grabando carrera» del complemento no se puede cambiar una vez puesta; habría que poner otra notificación fija que se actualice cada pocos segundos (`@capacitor/local-notifications`, misma id) o tocar el código nativo del complemento. **iPhone**: lo de Strava son «Actividades en directo», que solo puede hacer una app nativa (App Store); desde la web no se puede

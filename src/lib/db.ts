@@ -95,6 +95,8 @@ export const userDbKey = (uid: string) => `${PREFIX}:${uid}`;
 export const LEGACY_DB_KEY = PREFIX;
 /** Clave que apunta del hash de la clave de Salud (atajo del iPhone) al usuario. */
 export const healthTokenKey = (hash: string) => `${PREFIX}:salud:${hash}`;
+/** Clave que apunta del hash del enlace del calendario suscrito al usuario. */
+export const calendarTokenKey = (hash: string) => `${PREFIX}:calendario:${hash}`;
 /** Carreras de Cruzando la Meta leídas de su web (compartidas por todos los usuarios). */
 export const CM_RACES_KEY = `${PREFIX}:carreras-cm`;
 /** Cómo fue la última copia de seguridad (para el panel de administración). */

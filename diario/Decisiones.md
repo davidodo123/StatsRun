@@ -1241,3 +1241,16 @@ Fuentes: screensdesign.com, posthog.com/pricing, revenuecat.com/pricing, revenue
 - **Wrapped**: más gráfico que texto; el muñeco solo marca el podio (los demás músculos en gris) para que se vea de un vistazo. El tamaño de los títulos se calcula con la palabra más larga para que no se partan.
 - **Flechas**: «›» para rutas de ajustes y un chevron dibujado para volver; sin flecha en botones.
 - **Lentitud**: medido que el código no es el cuello de botella (0,1-0,4 s por pantalla en local con móvil lento); lo es el servidor en EE. UU. y sus arranques en frío (1,4 s). Opciones para David: base de Upstash gratis en Europa creada desde la web de Upstash (no desde Vercel, que solo daba planes de pago) + funciones en `fra1`; o una llamada cada pocos minutos para que la función no se enfríe.
+
+## El plan como calendario suscrito
+*2026-12-15*
+
+- David quiere ver en el mismo calendario lo que apunta cada día y lo que le toca entrenar.
+- **Suscripción** (iCalendar): Zancavolt publica el plan en una dirección privada y la app Calendario la lee sola. Sirve para iPhone, Google Calendar y Outlook, sin permisos ni app nativa, y lo demás se sigue apuntando en el calendario de siempre. Alternativas descartadas:
+  - Un calendario propio dentro de Zancavolt: mucho más trabajo y acabaría habiendo dos.
+  - Escribir los eventos en el calendario del móvil: en el iPhone hace falta una app nativa (App Store).
+  - Descargar un archivo con las sesiones: no se actualiza cuando cambia el plan.
+- **La clave va en la dirección**, porque los calendarios no mandan ni cookies ni cabeceras. Como la de Salud, se enseña una vez y solo se guarda su hash. Es otra clave (`cal_…`) y solo deja leer el plan: ni entrenos hechos ni datos de salud. Se puede cambiar o anular, y al borrar la cuenta deja de valer.
+- **Eventos de día entero**, sin hora (el plan no la tiene) y sin marcarte como ocupado.
+- **No es al momento**: cada móvil decide cada cuánto lo mira. Se sugiere una hora.
+- Si no hay plan, el calendario sale vacío en vez de dar error, para no perder la suscripción entre un plan y el siguiente.

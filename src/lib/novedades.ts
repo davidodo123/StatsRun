@@ -16,6 +16,21 @@ export interface Novedad {
  */
 export const NOVEDADES: Novedad[] = [
   {
+    id: "2026-12-15",
+    items: [
+      {
+        icon: "calendar",
+        txt: {
+          es: ["Tu plan en el calendario del móvil", "En «Tú», debajo del calendario: crea tu enlace, suscríbete y cada día sale lo que te toca junto a tus citas."],
+          en: ["Your plan in your phone's calendar", "In «You», below the calendar: create your link, subscribe, and each day's session shows next to your appointments."],
+          ca: ["El teu pla al calendari del mòbil", "A «Tu», sota el calendari: crea el teu enllaç, subscriu-t'hi i cada dia surt el que et toca al costat de les teves cites."],
+          pt: ["O teu plano no calendário do telemóvel", "Em «Tu», por baixo do calendário: cria a tua ligação, subscreve e, em cada dia, aparece o que te toca ao lado dos teus compromissos."],
+          fr: ["Ton plan dans le calendrier du téléphone", "Dans «Moi», sous le calendrier : crée ton lien, abonne-toi et la séance de chaque jour s'affiche à côté de tes rendez-vous."],
+        },
+      },
+    ],
+  },
+  {
     id: "2026-11-11",
     items: [
       {

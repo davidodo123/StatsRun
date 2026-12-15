@@ -22,7 +22,7 @@ export interface PrivacyTexts {
 
 const es: PrivacyTexts = {
   title: "Política de privacidad",
-  updated: "Última actualización: 28 de octubre de 2026",
+  updated: "Última actualización: 15 de diciembre de 2026",
   sections: [
     {
       title: "Qué es Zancavolt",
@@ -57,6 +57,7 @@ const es: PrivacyTexts = {
       title: "Quién más los ve",
       items: [
         { lead: "Tus amigos", text: "(solo los que aceptas) tus estadísticas, tu plan y tus entrenos con recorrido. Nunca tus sensaciones ni tus notas. En la búsqueda de perfiles cualquiera con cuenta ve tu nombre, tu @usuario y tu foto." },
+        { lead: "Calendario suscrito", text: "(solo si creas el enlace) quien tenga ese enlace, como la app Calendario de tu móvil o Google Calendar, puede leer tu plan: fecha, título, distancia, ritmos y pasos de cada sesión. Nunca tus entrenos hechos ni tus datos de salud. Puedes anularlo cuando quieras en Perfil." },
         { lead: "Entrenador con IA", text: "para ajustar tu plan y contestar en el chat se envían a OpenRouter (y al modelo de IA que use) tu edad, sexo, peso, nivel, lesiones, plan y entrenos recientes con tus sensaciones y, si tienes datos de salud, un resumen de tu recuperación (sueño, pulso en reposo y VFC). No se envían tu nombre ni tu email." },
         { lead: "Proveedores técnicos", text: "Vercel (alojamiento de la web), Upstash (base de datos), Google (inicio de sesión con Google y, con Gmail, el correo para cambiar la contraseña), Strava (si lo conectas), PostHog (solo si aceptas las métricas de uso: qué pantallas visitas y los errores, con tu id interno y en servidores de la UE; nunca tus entrenos ni tus datos de salud), OpenStreetMap (fondos de mapa: tu navegador le pide las imágenes de la zona del recorrido) y GitHub (guarda cada noche una copia de seguridad cifrada, que solo puede abrir el administrador de la app, para no perder datos si algo falla)." },
       ],
@@ -78,7 +79,7 @@ const es: PrivacyTexts = {
 
 const en: PrivacyTexts = {
   title: "Privacy policy",
-  updated: "Last updated: 28 October 2026",
+  updated: "Last updated: 15 December 2026",
   sections: [
     {
       title: "What Zancavolt is",
@@ -113,6 +114,7 @@ const en: PrivacyTexts = {
       title: "Who else sees it",
       items: [
         { lead: "Your friends", text: "(only the ones you accept) your stats, your plan and your workouts with routes. Never how you felt or your notes. In the profile search, anyone with an account sees your name, your @username and your photo." },
+        { lead: "Subscribed calendar", text: "(only if you create the link) anyone with that link, such as your phone's Calendar app or Google Calendar, can read your plan: date, title, distance, paces and steps of each session. Never your completed workouts or your health data. You can cancel it whenever you want in Profile." },
         { lead: "AI coach", text: "to adjust your plan and answer in the chat, your age, sex, weight, level, injuries, plan and recent workouts with how you felt and, if you have health data, a summary of your recovery (sleep, resting heart rate and HRV) are sent to OpenRouter (and the AI model it uses). Your name and email are not sent." },
         { lead: "Technical providers", text: "Vercel (website hosting), Upstash (database), Google (sign-in with Google and, through Gmail, the email to change your password), Strava (if you connect it), PostHog (only if you accept usage metrics: which screens you visit and errors, with your internal id and on EU servers; never your workouts or health data), OpenStreetMap (map backgrounds: your browser requests the images for the area of the route) and GitHub (stores an encrypted backup every night, which only the app's administrator can open, so data isn't lost if something fails)." },
       ],
@@ -134,7 +136,7 @@ const en: PrivacyTexts = {
 
 const ca: PrivacyTexts = {
   title: "Política de privadesa",
-  updated: "Darrera actualització: 28 d'octubre de 2026",
+  updated: "Darrera actualització: 15 de desembre de 2026",
   sections: [
     {
       title: "Què és Zancavolt",
@@ -169,6 +171,7 @@ const ca: PrivacyTexts = {
       title: "Qui més les veu",
       items: [
         { lead: "Els teus amics", text: "(només els que acceptes) les teves estadístiques, el pla i els entrenaments amb recorregut. Mai les sensacions ni les notes. A la cerca de perfils, qualsevol amb compte veu el teu nom, el teu @usuari i la teva foto." },
+        { lead: "Calendari subscrit", text: "(només si crees l'enllaç) qui tingui aquest enllaç, com l'app Calendari del teu mòbil o Google Calendar, pot llegir el teu pla: data, títol, distància, ritmes i passos de cada sessió. Mai els entrenaments fets ni les dades de salut. Pots anul·lar-lo quan vulguis a Perfil." },
         { lead: "Entrenador amb IA", text: "per ajustar el pla i respondre al xat s'envien a OpenRouter (i al model d'IA que faci servir) la teva edat, sexe, pes, nivell, lesions, pla i entrenaments recents amb les sensacions i, si tens dades de salut, un resum de la recuperació (son, pols en repòs i VFC). No s'envien ni el nom ni el correu." },
         { lead: "Proveïdors tècnics", text: "Vercel (allotjament del web), Upstash (base de dades), Google (inici de sessió amb Google i, amb Gmail, el correu per canviar la contrasenya), Strava (si el connectes), PostHog (només si acceptes les mètriques d'ús: quines pantalles visites i els errors, amb el teu id intern i en servidors de la UE; mai els entrenaments ni les dades de salut), OpenStreetMap (fons de mapa: el navegador li demana les imatges de la zona del recorregut) i GitHub (guarda cada nit una còpia de seguretat xifrada, que només pot obrir l'administrador de l'app, per no perdre dades si alguna cosa falla)." },
       ],
@@ -190,7 +193,7 @@ const ca: PrivacyTexts = {
 
 const pt: PrivacyTexts = {
   title: "Política de privacidade",
-  updated: "Última atualização: 28 de outubro de 2026",
+  updated: "Última atualização: 15 de dezembro de 2026",
   sections: [
     {
       title: "O que é o Zancavolt",
@@ -225,6 +228,7 @@ const pt: PrivacyTexts = {
       title: "Quem mais os vê",
       items: [
         { lead: "Os teus amigos", text: "(só os que aceitas) as tuas estatísticas, o teu plano e os teus treinos com percurso. Nunca as tuas sensações nem as tuas notas. Na pesquisa de perfis, qualquer pessoa com conta vê o teu nome, o teu @utilizador e a tua foto." },
+        { lead: "Calendário subscrito", text: "(só se criares a ligação) quem tiver essa ligação, como a app Calendário do teu telemóvel ou o Google Calendar, pode ler o teu plano: data, título, distância, ritmos e passos de cada sessão. Nunca os treinos feitos nem os dados de saúde. Podes anulá-la quando quiseres no Perfil." },
         { lead: "Treinador com IA", text: "para ajustar o plano e responder no chat são enviados ao OpenRouter (e ao modelo de IA que usar) a tua idade, sexo, peso, nível, lesões, plano e treinos recentes com as tuas sensações e, se tiveres dados de saúde, um resumo da tua recuperação (sono, pulso em repouso e VFC). Não são enviados o teu nome nem o teu email." },
         { lead: "Fornecedores técnicos", text: "Vercel (alojamento do site), Upstash (base de dados), Google (início de sessão com o Google e, com o Gmail, o email para mudar a palavra-passe), Strava (se o ligares), PostHog (só se aceitares as métricas de utilização: que ecrãs visitas e os erros, com o teu id interno e em servidores da UE; nunca os teus treinos nem os teus dados de saúde), OpenStreetMap (fundos de mapa: o teu navegador pede-lhe as imagens da zona do percurso) e GitHub (guarda todas as noites uma cópia de segurança cifrada, que só o administrador da app pode abrir, para não perder dados se algo falhar)." },
       ],
@@ -246,7 +250,7 @@ const pt: PrivacyTexts = {
 
 const fr: PrivacyTexts = {
   title: "Politique de confidentialité",
-  updated: "Dernière mise à jour : 28 octobre 2026",
+  updated: "Dernière mise à jour : 15 décembre 2026",
   sections: [
     {
       title: "Qu'est-ce que Zancavolt",
@@ -281,6 +285,7 @@ const fr: PrivacyTexts = {
       title: "Qui d'autre les voit",
       items: [
         { lead: "Tes amis", text: "(seulement ceux que tu acceptes) tes statistiques, ton plan et tes séances avec parcours. Jamais ton ressenti ni tes notes. Dans la recherche de profils, toute personne ayant un compte voit ton nom, ton @utilisateur et ta photo." },
+        { lead: "Calendrier partagé par abonnement", text: "(seulement si tu crées le lien) toute personne qui a ce lien, comme l'app Calendrier de ton téléphone ou Google Agenda, peut lire ton plan : date, titre, distance, allures et étapes de chaque séance. Jamais tes entraînements faits ni tes données de santé. Tu peux l'annuler quand tu veux dans Profil." },
         { lead: "Coach IA", text: "pour ajuster ton plan et répondre dans le chat, ton âge, ton sexe, ton poids, ton niveau, tes blessures, ton plan et tes séances récentes avec ton ressenti et, si tu as des données de santé, un résumé de ta récupération (sommeil, pouls au repos et VFC) sont envoyés à OpenRouter (et au modèle d'IA utilisé). Ni ton nom ni ton e-mail ne sont envoyés." },
         { lead: "Prestataires techniques", text: "Vercel (hébergement du site), Upstash (base de données), Google (connexion avec Google et, via Gmail, l'e-mail pour changer le mot de passe), Strava (si tu le connectes), PostHog (seulement si tu acceptes les statistiques d'utilisation : écrans visités et erreurs, avec ton id interne et sur des serveurs de l'UE ; jamais tes séances ni tes données de santé), OpenStreetMap (fonds de carte : ton navigateur lui demande les images de la zone du parcours) et GitHub (conserve chaque nuit une sauvegarde chiffrée, que seul l'administrateur de l'appli peut ouvrir, pour ne pas perdre de données en cas de problème)." },
       ],

@@ -27,7 +27,7 @@ import { mailConfigured, sendMail } from "@/lib/mail";
 import { loginLocale, say, sayWith } from "@/lib/i18n/server";
 import { translator } from "@/lib/i18n";
 import type { FormState } from "./actions";
-import { healthTokenKey, kvDel, readDbNow } from "@/lib/db";
+import { calendarTokenKey, healthTokenKey, kvDel, readDbNow } from "@/lib/db";
 import { deauthorize } from "@/lib/strava";
 import { jpegFromDataUrl, photoKey } from "@/lib/photoStore";
 import { deleteStream } from "@/lib/streamStore";
@@ -177,6 +177,8 @@ export async function deleteAccount(_: FormState, fd: FormData): Promise<FormSta
   if (db.strava) await deauthorize(db.strava).catch(() => undefined);
   // y que la clave del atajo de Salud deje de apuntar a la cuenta
   if (db.healthTokenHash) await kvDel(healthTokenKey(db.healthTokenHash));
+  // y el enlace del calendario suscrito
+  if (db.calendarTokenHash) await kvDel(calendarTokenKey(db.calendarTokenHash));
   // y las fotos y las series de GPS de sus entrenos (las series se quedaban: su recorrido con horas)
   await Promise.all([
     ...db.activities.filter((a) => a.photoAt).map((a) => kvDel(photoKey(uid, a.id))),

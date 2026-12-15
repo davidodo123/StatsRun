@@ -16,6 +16,8 @@ import { profileAverages } from "@/lib/engine/profile";
 import { areFriends, getFriends } from "@/lib/auth";import { findRace } from "@/lib/races";
 import { adaptIfMissed, adaptWithAI, coachConfig } from "@/lib/coach";
 import { fmtNum, parsePace, parseTime } from "@/lib/format";
+import { appUrl } from "@/lib/appUrl";
+import { createCalendarToken, revokeCalendarToken } from "@/lib/calendarToken";
 import { createHealthToken, revokeHealthToken } from "@/lib/healthToken";
 import { mergeHealth, parseHealthPayload, todayMadrid } from "@/lib/health";
 import { applyStrengthRoutines, doneStrength, routinesForPlan } from "@/lib/strength/routinePlan";
@@ -410,6 +412,24 @@ export async function saveHealthFromApp(body: unknown): Promise<FormState> {
 
 export async function revokeHealthKey(): Promise<void> {
   await revokeHealthToken(await requireUserId());
+  refresh();
+}
+
+// ---------- Calendario suscrito ----------
+
+export interface CalendarLinkState extends FormState {
+  url?: string;
+}
+
+/** Crea el enlace para suscribirse al plan desde la app Calendario (el anterior deja de valer). Se enseña una sola vez. */
+export async function newCalendarLink(): Promise<CalendarLinkState> {
+  const token = await createCalendarToken(await requireUserId());
+  refresh();
+  return { ok: true, url: `${appUrl()}/api/calendario/${token}.ics` };
+}
+
+export async function revokeCalendarLink(): Promise<void> {
+  await revokeCalendarToken(await requireUserId());
   refresh();
 }
 

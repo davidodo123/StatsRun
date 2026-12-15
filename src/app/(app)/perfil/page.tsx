@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { getAnalysis, viewTodayMadrid } from "@/lib/analysis";
 import { revokeHealthKey, syncProfileAverages } from "@/app/actions";
+import { appUrl } from "@/lib/appUrl";
+import { CalendarLink } from "@/components/CalendarLink";
 import { HealthKey } from "@/components/HealthKey";
 import { HealthConnectCard } from "@/components/HealthConnectCard";
 import { healthSummary, monthlyHealth, recoverySignals, todayMadrid } from "@/lib/health";
@@ -13,7 +15,7 @@ import { DeleteAccountForm } from "@/components/DeleteAccountForm";
 import { SessionCard } from "@/components/SessionCard";
 import { UndoSkip } from "@/components/UndoSkip";
 import { SimpleBars, TrendLine } from "@/components/charts";
-import { Card, ChipLink, Empty, Loading, Pill, Stat } from "@/components/ui";
+import { Card, ChipLink, Empty, FoldCard, Loading, Pill, Stat } from "@/components/ui";
 import { bmi, bmiLabel, hrMaxOf, hrRestOf, hrZones } from "@/lib/engine/physiology";
 import { achievements, bestTimes, periodAverages, profileAverages, strengthSummary, type Achievement, type PeriodAvg } from "@/lib/engine/profile";
 import type { SessionMatch } from "@/lib/engine/planner";
@@ -194,6 +196,11 @@ function Resumen({ db, stats, matches, today, locale }: { db: Db; stats: Stats; 
       <div className="space-y-4 lg:col-span-2">
         <Preparacion db={db} matches={matches} today={today} locale={locale} />
         <ProfileCalendar days={calendarDays(db, matches, today, locale)} from={calendarFrom(today)} today={today} locale={locale} />
+        {(db.plan || db.calendarTokenHash) && (
+          <FoldCard title={t("cal.suscrito")} subtitle={t(db.calendarTokenHash ? "cal.suscritoActivo" : "cal.suscritoSub")}>
+            <CalendarLink active={!!db.calendarTokenHash} locale={locale} />
+          </FoldCard>
+        )}
         <Card
           title={t("pr.recientes")}
           action={<ChipLink href="/perfil?tab=actividades">{t("pr.verTodas")}</ChipLink>}
@@ -594,7 +601,7 @@ async function Salud({ db, locale }: { db: Db; locale: Locale }) {
   const intl = intlLocale(locale);
   const today = await viewTodayMadrid();
   const h = healthSummary(db.health, today);
-  const endpoint = `${(process.env.APP_URL ?? "https://run-in-out.vercel.app").replace(/\/$/, "")}/api/salud`;
+  const endpoint = `${appUrl()}/api/salud`;
   // cuándo llegó el último envío (cada envío reescribe los 7 días que manda): así se ve si fallan las automatizaciones
   const sentAt = (db.health ?? []).reduce((m, d) => (d.updatedAt > m ? d.updatedAt : m), "");
   const sentDay = sentAt ? todayMadrid(new Date(sentAt)) : undefined;
