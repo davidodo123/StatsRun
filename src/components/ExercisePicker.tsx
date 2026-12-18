@@ -30,7 +30,8 @@ export function ExercisePicker({
   const [onlyMine, setOnlyMine] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
   const [shown, setShown] = useState(PAGE);
-  const index = useMemo(() => exercises.map((x) => ({ x, key: norm(x.name) })), [exercises]);
+  // también por el nombre en inglés (el id del catálogo: «Dumbbell_Flyes», «Push-Ups_-_Close_Triceps_Position»)
+  const index = useMemo(() => exercises.map((x) => ({ x, key: `${norm(x.name)} ${norm(x.id.replace(/[_-]+/g, " "))}` })), [exercises]);
   const words = norm(q).split(/\s+/).filter(Boolean);
   const matching = index.filter(({ x, key }) => words.every((w) => key.includes(w)) && (!muscle || x.muscles.includes(muscle as ExerciseSummary["muscles"][number])));
   const list = matching.filter(({ x }) => !onlyMine || !available || canDo(x.eq, available)).map(({ x }) => x);

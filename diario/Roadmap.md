@@ -372,6 +372,8 @@ Entrenos:
 - [/] **Wrapped más gráfico**: ahora solo números y letras, y algunos salen pegados; usar el muñeco para marcar los músculos más entrenados — *hecho 2026-12-01: calendario de días activos en la portada y en «Tus datos» (con colores por deporte), barras de km por día o por mes, tu semana y un reloj de 24 h, banderas por maratón y coches por kilos, tarjetas con icono, el muñeco grande con los 3 músculos del podio en lima y su número encima, icono grande del tipo de atleta; número y unidad separados y títulos que ya no se parten*
 - [/] **Quitar los diseños con flechas «→»** (no quedan estéticos) — *hecho 2026-12-01: fuera de botones («Verlo», «Ver el plan»), rangos («de 52 a 58 km», fechas y VDOT con «–») y rutas de ajustes (con «›»); «← Volver» pasa a un chevron dibujado*
 - [/] **Tick de las series en el entreno**: en el verde de la app; a veces no responde o, si está debajo de otro, marca ese — *hecho 2026-12-01: en lima; cuenta el ✓ donde empezó el toque (si al cerrarse el teclado la página se mueve, ya no marca el de al lado) y no marca si el dedo se desplaza*
+- [/] **Las fotos de los ejercicios no cargan** (lo vio David 2026-12-18) — *hecho 2026-12-18: se piden por nuestra dirección (`/ejercicio-img/…`, Vercel las trae y guarda) en vez del CDN externo, y el móvil las guarda* → [[Decisiones#Fotos de los ejercicios por nuestra dirección]]
+- [/] **No encuentro los ejercicios al buscarlos en inglés** (lo vio David 2026-12-18: «dumbbell fly», «push up») — *hecho 2026-12-18: el buscador de ejercicios (al añadir a una rutina o al entreno y en la biblioteca) busca también por el nombre en inglés del catálogo*
 
 ## 🔚 Para el final (lo dejó David 2026-10-25)
 

@@ -1241,3 +1241,10 @@ Fuentes: screensdesign.com, posthog.com/pricing, revenuecat.com/pricing, revenue
 - **Wrapped**: más gráfico que texto; el muñeco solo marca el podio (los demás músculos en gris) para que se vea de un vistazo. El tamaño de los títulos se calcula con la palabra más larga para que no se partan.
 - **Flechas**: «›» para rutas de ajustes y un chevron dibujado para volver; sin flecha en botones.
 - **Lentitud**: medido que el código no es el cuello de botella (0,1-0,4 s por pantalla en local con móvil lento); lo es el servidor en EE. UU. y sus arranques en frío (1,4 s). Opciones para David: base de Upstash gratis en Europa creada desde la web de Upstash (no desde Vercel, que solo daba planes de pago) + funciones en `fra1`; o una llamada cada pocos minutos para que la función no se enfríe.
+
+## Fotos de los ejercicios por nuestra dirección
+*2026-12-18*
+- Las fotos (free-exercise-db, fijado a un commit) venían directas de jsDelivr y en el móvil de David no cargaban; en España ese CDN se cae a veces por los bloqueos de IPs durante el fútbol.
+- Decidido: una reescritura de Next (`/ejercicio-img/:path*` → jsDelivr) con caché de un año; Vercel las guarda en su red y el service worker en el móvil (caché `pacelab-fotos`, 400 fotos).
+- Descartado: copiar las ~2.000 fotos al repo (unos 150 MB más) o a otro almacenamiento; la reescritura no ocupa nada y Vercel solo pide a jsDelivr la primera vez.
+

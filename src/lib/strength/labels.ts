@@ -79,8 +79,11 @@ export interface Exercise {
 /** Lo justo para listar y filtrar en el navegador. */
 export type ExerciseSummary = Pick<Exercise, "id" | "name" | "cat" | "eq" | "muscles" | "img" | "imgId" | "custom">;
 
-// fotos de free-exercise-db (dominio público), fijadas al commit con el que se generó el catálogo
-const IMG_BASE = "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises";
+// fotos de free-exercise-db (dominio público), fijadas al commit con el que se generó el catálogo (no cambian nunca).
+// Se piden por nuestra dirección (next.config.ts las trae y Vercel las guarda): en España el CDN se cae a veces
+// (bloqueos de IPs en partidos de fútbol) y en el móvil no cargaban
+export const EXERCISE_IMG_SOURCE = "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5/exercises";
+const IMG_BASE = "/ejercicio-img";
 export const exerciseImage = (id: string, n = 0) => `${IMG_BASE}/${id}/${n}.jpg`;
 
 /** ¿Se puede hacer con este material? */

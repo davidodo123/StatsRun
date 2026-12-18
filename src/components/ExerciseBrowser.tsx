@@ -26,7 +26,8 @@ export function ExerciseBrowser({ custom, places, initial, locale }: { custom: E
   const [f, setF] = useState(initial);
   const [shown, setShown] = useState(PAGE);
   const exercises = useMemo(() => withCustom(custom), [custom]);
-  const index = useMemo(() => exercises.map((x) => ({ x, key: norm(x.name) })), [exercises]);
+  // también por el nombre en inglés (el id del catálogo: «Dumbbell_Flyes», «Push-Ups_-_Close_Triceps_Position»)
+  const index = useMemo(() => exercises.map((x) => ({ x, key: `${norm(x.name)} ${norm(x.id.replace(/[_-]+/g, " "))}` })), [exercises]);
 
   const set = (patch: Partial<BrowserFilters>) => {
     const next = { ...f, ...patch };

@@ -3,11 +3,14 @@
 // - Estáticos de Next (_next/static, con hash en el nombre) e iconos: de la caché primero, para abrir rápido.
 // No se guarda en caché ninguna página con datos del usuario.
 // subir la versión al cambiar offline.html o los iconos: renueva la caché en los móviles con la app instalada
-const VERSION = "v5"; // v5 (2026-11-17): la página no se queda esperando para siempre y la caché no crece sin fin
+const VERSION = "v6"; // v6 (2026-12-18): fotos de los ejercicios guardadas en el móvil (caché aparte)
 const STATIC = `pacelab-static-${VERSION}`;
 const PRECACHE = ["/offline.html", "/icon.svg", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png"];
 // cada versión publicada trae estáticos con otro nombre: se guardan los más recientes y se borran los viejos
 const MAX_STATIC = 160;
+// fotos de los ejercicios (/ejercicio-img/…, no cambian nunca): caché aparte, para que no echen a los estáticos
+const PHOTOS = "pacelab-fotos";
+const MAX_PHOTOS = 400;
 // si la página no llega en este tiempo (cobertura mala, el iPhone recién despertado), pantalla propia que reintenta sola
 const NAV_TIMEOUT_MS = 12_000;
 // la petición adelantada (navigation preload) a veces no llega nunca en Safari al volver a la app: pasado esto, otra normal
@@ -23,6 +26,12 @@ async function trimStatic() {
   await Promise.all(old.slice(0, Math.max(0, old.length - MAX_STATIC)).map((k) => c.delete(k)));
 }
 
+async function trimPhotos() {
+  const c = await caches.open(PHOTOS);
+  const keys = await c.keys();
+  await Promise.all(keys.slice(0, Math.max(0, keys.length - MAX_PHOTOS)).map((k) => c.delete(k)));
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(STATIC).then((c) => c.addAll(PRECACHE)));
   self.skipWaiting();
@@ -32,7 +41,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("pacelab-") && k !== STATIC).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("pacelab-") && k !== STATIC && k !== PHOTOS).map((k) => caches.delete(k))))
       // la petición de la página sale a la vez que arranca el service worker, sin esperarle
       .then(() => self.registration.navigationPreload?.enable())
       .then(() => self.clients.claim()),
@@ -67,6 +76,23 @@ self.addEventListener("fetch", (event) => {
           return offline(false);
         }
       })(),
+    );
+    return;
+  }
+
+  if (url.pathname.startsWith("/ejercicio-img/")) {
+    event.respondWith(
+      caches.match(req).then(
+        (hit) =>
+          hit ||
+          fetch(req).then((res) => {
+            if (res.ok) {
+              const copy = res.clone();
+              event.waitUntil(caches.open(PHOTOS).then((c) => c.put(req, copy)).then(trimPhotos));
+            }
+            return res;
+          }),
+      ),
     );
     return;
   }

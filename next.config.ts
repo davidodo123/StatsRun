@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { EXERCISE_IMG_SOURCE } from "./src/lib/strength/labels";
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -12,11 +13,18 @@ const nextConfig: NextConfig = {
       { source: "/ingest/static/:path*", destination: "https://eu-assets.i.posthog.com/static/:path*" },
       { source: "/ingest/array/:path*", destination: "https://eu-assets.i.posthog.com/array/:path*" },
       { source: "/ingest/:path*", destination: "https://eu.i.posthog.com/:path*" },
+      // fotos de los ejercicios por nuestra dirección (ver labels.ts)
+      { source: "/ejercicio-img/:path*", destination: `${EXERCISE_IMG_SOURCE}/:path*` },
     ];
   },
   // los textos de cada idioma llevan su huella en el nombre (scripts/build-i18n.ts): se pueden guardar para siempre
   async headers() {
-    return [{ source: "/i18n/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }];
+    const forever = [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }];
+    // las fotos de los ejercicios tampoco cambian (commit fijo): que Vercel y el móvil las guarden
+    return [
+      { source: "/i18n/:file*", headers: forever },
+      { source: "/ejercicio-img/:path*", headers: forever },
+    ];
   },
   skipTrailingSlashRedirect: true,
   // la imagen para compartir compone el muñeco con las imágenes de public/cuerpo: que vayan con la función
