@@ -339,6 +339,7 @@ export interface CustomExercise {
   muscles: Muscle[];
   secondary: Muscle[];
   steps: string[];
+  imgId?: string; // foto de un ejercicio parecido del catálogo (id del catálogo)
   createdAt: string;
 }
 

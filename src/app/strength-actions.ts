@@ -14,7 +14,7 @@ import { isAiUnlimited } from "@/lib/auth";
 import { CHAT_SYSTEM, chatContext, chatEquipment, chatExerciseList, chatHistory, chatReplyFromAi, type AiChatReply } from "@/lib/strength/chat";
 import { STRENGTH_SYSTEM, equipmentFromText, routinesFromAi, strengthRequest, type AiStrengthReply } from "@/lib/strength/aiRoutines";
 import { todayLocal, addDays } from "@/lib/dates";
-import { findExercise } from "@/lib/strength/catalog";
+import { findExercise, photoSource } from "@/lib/strength/catalog";
 import { cleanRoutineExercises, cleanWorkout, emomTitle } from "@/lib/strength/workouts";
 import { applyStrengthRoutines, doneStrength, routinesForPlan } from "@/lib/strength/routinePlan";
 import type { BodyMeasurement, Db, PlanChange, SportKind } from "@/lib/types";
@@ -164,7 +164,8 @@ export async function saveCustomExercise(_: FormState, fd: FormData): Promise<Fo
   let savedId = id;
   await updateDb((db) => {
     const list = (db.customExercises ??= []);
-    const data = { name, cat: cat as ExerciseCategory, eq: eq.length ? eq : (["corporal"] as Equipment[]), muscles, secondary, steps };
+    const imgId = String(fd.get("imgId") ?? "");
+    const data = { name, cat: cat as ExerciseCategory, eq: eq.length ? eq : (["corporal"] as Equipment[]), muscles, secondary, steps, imgId: photoSource(imgId) ? imgId : undefined };
     const i = list.findIndex((x) => x.id === id);
     if (i >= 0) list[i] = { ...list[i], ...data };
     else if (list.length >= MAX_CUSTOM) error = `Como máximo ${MAX_CUSTOM} ejercicios propios.`;

@@ -6,7 +6,14 @@ import type { Equipment, Exercise, ExerciseSummary } from "./labels";
 export const CATALOG = catalog as Exercise[];
 const BY_ID = new Map(CATALOG.map((x) => [x.id, x]));
 
-const fromCustom = (c: CustomExercise): Exercise => ({ ...c, level: "principiante", img: 0, custom: true });
+// la foto, la de un ejercicio parecido del catálogo si se eligió (con la etiqueta «Foto de un ejercicio parecido»)
+const fromCustom = (c: CustomExercise): Exercise => {
+  const like = c.imgId ? BY_ID.get(c.imgId) : undefined;
+  return { ...c, level: "principiante", img: like?.img ?? 0, imgId: like?.img ? like.id : undefined, custom: true };
+};
+
+/** ¿Se puede usar la foto de este ejercicio del catálogo? */
+export const photoSource = (id: string) => Boolean(BY_ID.get(id)?.img);
 
 /** Catálogo + ejercicios propios, ordenados por nombre. */
 export function allExercises(db: Pick<Db, "customExercises">): Exercise[] {

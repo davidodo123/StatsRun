@@ -1248,3 +1248,8 @@ Fuentes: screensdesign.com, posthog.com/pricing, revenuecat.com/pricing, revenue
 - Decidido: una reescritura de Next (`/ejercicio-img/:path*` → jsDelivr) con caché de un año; Vercel las guarda en su red y el service worker en el móvil (caché `pacelab-fotos`, 400 fotos).
 - Descartado: copiar las ~2.000 fotos al repo (unos 150 MB más) o a otro almacenamiento; la reescritura no ocupa nada y Vercel solo pide a jsDelivr la primera vez.
 
+## Foto de los ejercicios propios
+*2026-12-18*
+- Elegida: usar la foto de un ejercicio parecido del catálogo (se guarda solo su id). No ocupa espacio ni necesita almacenamiento y la app ya sabía mostrarla con la etiqueta «Foto de un ejercicio parecido».
+- Descartado por ahora: subir una foto propia (haría falta guardarla aparte, como las fotos de los entrenos). Se puede añadir más adelante si hace falta.
+
