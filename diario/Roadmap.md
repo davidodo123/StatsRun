@@ -375,6 +375,7 @@ Entrenos:
 - [/] **Las fotos de los ejercicios no cargan** (lo vio David 2026-12-18) — *hecho 2026-12-18: se piden por nuestra dirección (`/ejercicio-img/…`, Vercel las trae y guarda) en vez del CDN externo, y el móvil las guarda* → [[Decisiones#Fotos de los ejercicios por nuestra dirección]]
 - [/] **No encuentro los ejercicios al buscarlos en inglés** (lo vio David 2026-12-18: «dumbbell fly», «push up») — *hecho 2026-12-18: el buscador de ejercicios (al añadir a una rutina o al entreno y en la biblioteca) busca también por el nombre en inglés del catálogo*
 - [/] **Foto en los ejercicios que creas tú** (lo pidió David 2026-12-18) — *hecho 2026-12-18: al crear o editar un ejercicio propio, «Foto» busca un ejercicio parecido del catálogo (en español o inglés) y usa su foto, con la etiqueta «Foto de un ejercicio parecido»*
+- [/] **Botón de Plan pegado a la tarjeta y letra suelta en el título de Inicio** (2026-12-30) — *hecho 2026-12-30 en la rama `arreglos-plan-inicio`, sin pasar a `main`: ver [[2026-12-30]]*
 
 ## 🔚 Para el final (lo dejó David 2026-10-25)
 

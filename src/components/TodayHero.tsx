@@ -12,10 +12,11 @@ import { RestStretches } from "./RestStretches";
 import { planText } from "@/lib/i18n/planText";
 
 // el nombre sin los km del final («Tirada larga 12 km»): los km ya van debajo, en grande
+// una letra suelta al final («… a ritmo I») va unida a la palabra anterior: no se queda sola en otra línea
 // «7×(3′+1.5′)» no se parte en dos líneas: unión invisible antes del «+»
 const heroTitle = (s: PlannedSession, locale: Locale) => {
   const title = planText(s.title, locale);
-  return ((s.type === "strength" ? title : title.replace(/\s*·?\s*\d+([.,]\d+)?\s*km$/i, "")) || title).replace(/(['′])\+/g, "$1⁠+");
+  return ((s.type === "strength" ? title : title.replace(/\s*·?\s*\d+([.,]\d+)?\s*km$/i, "")) || title).replace(/(['′])\+/g, "$1⁠+").replace(/ (\S)$/, "\u00a0$1");
 };
 // cuanto más largo el nombre, más pequeña la letra (que no ocupe media pantalla)
 const titleSize = (t: string) => (t.length <= 14 ? "text-6xl md:text-7xl" : t.length <= 22 ? "text-5xl md:text-6xl" : "text-4xl md:text-5xl");
